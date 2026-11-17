@@ -231,7 +231,6 @@ function M.jsx_indent(fallback)
   return vim.fn[fallback]()
 end
 
--- A CP session (lc/nvt launchers, leetcode.nvim or competitest) is AI-free.
 ---Close what is in front: a float or a special window (help, quickfix, a
 ---terminal), otherwise the buffer, keeping the window layout.
 function M.close()
@@ -242,6 +241,7 @@ function M.close()
   end
 end
 
+-- A CP session (lc/nvt launchers, leetcode.nvim or competitest) is AI-free.
 function M.cp_session()
   return (vim.env.NVIM_CP or "") ~= "" or vim.g.cp_session == true
 end
