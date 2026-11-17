@@ -305,6 +305,9 @@ in
           timer = 150;
         };
       };
+      # Setup reads the system clipboard (pbpaste, ~40 ms in all), so it also
+      # loads at the first idle moment rather than stalling the first y or p.
+      lazyLoad.settings.event = "CursorHold";
       lazyLoad.settings.keys = [
         (modeKey [ "n" "x" ] "<leader>sy" "function() Snacks.picker.yanky() end" "Yank History")
         {
@@ -638,6 +641,11 @@ in
 
     plugins.persistence = {
       enable = true;
+      # Every save (quit) and restore asks git for the branch; as a string
+      # that went through 'shell' (fish), ~20 ms instead of ~6 ms.
+      package = pkgs.vimPlugins.persistence-nvim.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./patches/persistence-branch-no-shell.patch ];
+      });
       lazyLoad.settings = {
         event = "BufReadPre";
         keys = [
