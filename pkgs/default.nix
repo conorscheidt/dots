@@ -22,15 +22,15 @@ final: prev: {
   # newer CLI (T3 Code runs it). The entry is darwin-arm64 from
   # downloads.claude.ai/claude-code-releases/<version>/manifest.zst.json.
   claude-code =
-    (final.lib.warnIf (final.lib.versionAtLeast prev.claude-code.version "2.1.325")
+    (final.lib.warnIf (final.lib.versionAtLeast prev.claude-code.version "2.1.326")
       "claude-code: nixpkgs has ${prev.claude-code.version}; drop the manifest override in pkgs/default.nix"
       (
         prev.claude-code.override {
           manifest = {
-            version = "2.1.325";
+            version = "2.1.326";
             platforms.darwin-arm64 = {
               binary = "claude.zst";
-              checksum = "5117df01bb8150ced024d8944a9706034e0c9bf6e28ee527b8d7735397aca6db";
+              checksum = "54df908478d26bca61942d6745b5e4c6a4f2af1d30f95566df2fe580d987a94c";
             };
           };
         }
