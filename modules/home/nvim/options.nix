@@ -22,7 +22,7 @@ in
       loaded_netrwPlugin = 1;
       loaded_gzip = 1;
       loaded_tarPlugin = 1;
-      loaded_zipPlugin = 1;
+      loaded_nvim_zip_plugin = 1;
       loaded_tutor_mode_plugin = 1;
       loaded_remote_plugins = 1;
     };
@@ -58,10 +58,9 @@ in
       foldtext = "";
       formatexpr = "v:lua.require'core'.formatexpr()";
       formatoptions = "jcroqlnt";
-      grepformat = "%f:%l:%c:%m";
+      # The default adds -uu (hidden and ignored files).
       grepprg = "rg --vimgrep";
       ignorecase = true;
-      inccommand = "nosplit";
       jumpoptions = "view";
       laststatus = 3;
       linebreak = true;
@@ -172,7 +171,7 @@ in
       {
         event = "TextYankPost";
         group = "core";
-        callback = mkRaw "function() (vim.hl or vim.highlight).on_yank() end";
+        callback = mkRaw "function() vim.hl.hl_op() end";
       }
       {
         event = "VimResized";
@@ -307,7 +306,7 @@ in
           "s"
         ];
         key = "<esc>";
-        action = mkRaw ''function() vim.cmd("noh"); if vim.snippet then vim.snippet.stop() end; return "<esc>" end'';
+        action = mkRaw ''function() vim.cmd("noh"); vim.snippet.stop(); return "<esc>" end'';
         options = {
           expr = true;
           desc = "Escape and Clear hlsearch";

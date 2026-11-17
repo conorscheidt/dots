@@ -111,7 +111,7 @@ function M.attach(q)
     end)
   end
   vim.api.nvim_create_autocmd({ "BufUnload", "BufWipeout" }, {
-    buffer = q.bufnr,
+    buf = q.bufnr,
     callback = function(args)
       if args.buf == q.bufnr and not q._local_cleanup_scheduled then
         q:_unmount()

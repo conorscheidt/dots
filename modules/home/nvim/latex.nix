@@ -466,7 +466,7 @@ in
       -- The LSP keymaps put Snacks.words on ]]/[[ at attach; sections win here.
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("tex_sections_" .. buf, { clear = true }),
-        buffer = buf,
+        buf = buf,
         callback = function()
           map("n", "]]", "<Plug>(vimtex-]])", "Next Section")
           map("n", "[[", "<Plug>(vimtex-[[)", "Prev Section")

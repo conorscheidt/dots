@@ -74,21 +74,6 @@ in
       # because the module is private.
       (lib.mkOrder 650 ''
         do
-          -- 0.12's ui2 runs the Vimscript matchparen in its cmdline window, then
-          -- clears the matches behind its back; the stale IDs raise E803 inside
-          -- :IncRename's preview and abort the rename. No pairs there, no
-          -- matches. 0.13's Lua matchparen tolerates stale IDs.
-          if vim.fn.has("nvim-0.13") == 0 then
-            vim.api.nvim_create_autocmd("FileType", {
-              pattern = "cmd",
-              callback = function(ev)
-                local ui2 = package.loaded["vim._core.ui2"]
-                if ui2 and ev.buf == ui2.bufs.cmd then
-                  vim.bo[ev.buf].matchpairs = ""
-                end
-              end,
-            })
-          end
           local ok, err = pcall(function()
             require("vim._core.ui2").enable({ msg = { targets = "msg", pager = { height = 0.9 } } })
           end)

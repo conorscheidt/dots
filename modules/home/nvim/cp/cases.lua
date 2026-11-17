@@ -186,14 +186,14 @@ local function open_editor(buf, q, initial, id, from_remote)
     end
   end
   input_hints()
-  vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, { buffer = input.bufnr, callback = input_hints })
+  vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, { buf = input.bufnr, callback = input_hints })
   if text(initial.output) == "" then
     vim.api.nvim_buf_set_extmark(output.bufnr, ns, 0, 0, {
       virt_text = { { "Optional: blank runs without a verdict", "Comment" } },
       virt_text_pos = "eol",
     })
     vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
-      buffer = output.bufnr,
+      buf = output.bufnr,
       once = true,
       callback = function()
         vim.api.nvim_buf_clear_namespace(output.bufnr, ns, 0, -1)
