@@ -713,7 +713,8 @@ mp.observe_property("user-data/preset", "native", function(_, v)
 end)
 mp.observe_property("user-data/menu-open", "bool", function(_, v)
 	s.menu_open = v or false
-	if s.menu_open then bind_wheel(false) end
+	-- The cursor may already rest on the timeline when the menu closes.
+	bind_wheel(not s.menu_open and s.hover == "tl")
 	poke()
 end)
 mp.observe_property("osd-dimensions", "native", function(_, v)
