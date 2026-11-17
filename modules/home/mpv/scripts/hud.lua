@@ -206,17 +206,9 @@ end
 local fmt_time = draw.fmt
 local fmt_speed = draw.fmt_speed
 
+-- Anything else (the Anime4K modes) shows its file name.
 local SHMAP = {
-	["ravu%-zoom%-ar%-r3"] = "RAVU-Zoom AR r3 (luma)",
-	["ravu%-lite%-ar%-r4"] = "RAVU-Lite AR r4 (luma)",
-	["ArtCNN_C4F16"] = "ArtCNN C4F16 (luma)",
-	["ArtCNN_C4F32"] = "ArtCNN C4F32 (luma)",
-	["CfL_Prediction_Lite"] = "CfL Lite (chroma)",
 	["CfL_Prediction"] = "CfL Prediction (chroma)",
-	["adaptive%-sharpen"] = "Adaptive Sharpen",
-	["SSimDownscaler"] = "SSim Downscale",
-	["nlmeans"] = "NLMeans Denoise",
-	["CAS"] = "CAS Sharpen",
 }
 local function friendly_shaders()
 	local list = getnat("glsl-shaders") or {}
@@ -309,6 +301,7 @@ local function build_rows()
 	push(r, "stat", "Preset", (getnat("user-data/preset") or "full"):upper())
 	push(r, "stat", "HW decoder", get("hwdec-current") or "no")
 	push(r, "stat", "VO", get("current-vo") or "—")
+	push(r, "stat", "Scalers", string.format("%s / %s", get("scale") or "—", get("cscale") or "—"))
 	local sh = friendly_shaders()
 	push(r, "stat", "Shaders", sh[1] or "none")
 	for i = 2, #sh do

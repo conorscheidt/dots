@@ -64,10 +64,6 @@ let
       pkgs.anime4k
       ./shaders
       (pkgs.linkFarm "mpv-upstream-shaders" {
-        "ravu-zoom-ar-r3.hook" = pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/bjin/mpv-prescalers/3f24e7c53085854d122bb5d6629d1d503ba29e35/ravu-zoom-ar-r3.hook";
-          hash = "sha256-6ww3RK82FcmSgab/dNEnalzHUnowoL1UmErrQ9DLLuo=";
-        };
         "CfL_Prediction.glsl" = pkgs.fetchurl {
           url = "https://raw.githubusercontent.com/Artoriuz/glsl-chroma-from-luma-prediction/066dff964b83aa34e893de25d590874bf8c8e94f/CfL_Prediction.glsl";
           hash = "sha256-+dEtONS6tNnbJmtZgsgfrcqQc5YhLiL9iywcovMXtxY=";

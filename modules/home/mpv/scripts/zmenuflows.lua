@@ -627,11 +627,11 @@ local SETTINGS = {
 	},
 	{
 		id = "upscale",
-		label = "HD / SD upscaling",
+		label = "HD / SD chroma",
 		icon = "movie",
 		state = function()
 			local ewa = mp.get_property_native("user-data/upscale") == "ewa"
-			return ewa and "Built-in" or "Auto (RAVU / CfL)", not ewa
+			return ewa and "Built-in" or "CfL", not ewa
 		end,
 		fire = function()
 			local ewa = mp.get_property_native("user-data/upscale") == "ewa"
