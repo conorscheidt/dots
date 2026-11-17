@@ -28,7 +28,8 @@ in
 
   programs.codex = {
     enable = true;
-    # Only hooks.json is managed; config.toml stays Codex's own.
+    # Only hooks.json is managed here; config.toml stays Codex's own. Settings
+    # it should never override sit in /etc/codex/config.toml (darwin/system.nix).
     hooks.PreToolUse = rtkHook "codex";
   };
 
@@ -42,6 +43,42 @@ in
       # Code too); unlike DISABLE_AUTOUPDATER it also blocks `claude update`
       # and `claude install`.
       env.DISABLE_UPDATES = "1";
+      # It needs typescript-language-server on PATH; vtsls below replaces it.
+      enabledPlugins."typescript-lsp@claude-plugins-official" = false;
+    };
+    # Store paths, so the servers start whatever PATH the client inherits (T3
+    # Code from launchd too). rust-analyzer stays on the marketplace plugin:
+    # found on PATH, it follows a project's devShell toolchain.
+    lspServers = {
+      typescript = {
+        command = lib.getExe pkgs.vtsls;
+        args = [ "--stdio" ];
+        extensionToLanguage = {
+          ".ts" = "typescript";
+          ".tsx" = "typescriptreact";
+          ".mts" = "typescript";
+          ".cts" = "typescript";
+          ".js" = "javascript";
+          ".jsx" = "javascriptreact";
+          ".mjs" = "javascript";
+          ".cjs" = "javascript";
+        };
+      };
+      python = {
+        command = lib.getExe' pkgs.basedpyright "basedpyright-langserver";
+        args = [ "--stdio" ];
+        extensionToLanguage = {
+          ".py" = "python";
+          ".pyi" = "python";
+        };
+        # As in Neovim; basedpyright's own default, recommended, would fill
+        # the context with warnings. A project's pyproject.toml still wins.
+        settings.basedpyright.analysis.typeCheckingMode = "standard";
+      };
+      nix = {
+        command = lib.getExe pkgs.nixd;
+        extensionToLanguage.".nix" = "nix";
+      };
     };
   };
 

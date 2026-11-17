@@ -18,6 +18,12 @@ in
   environment.shells = [ pkgs.fish ];
   fonts.packages = [ pkgs.nerd-fonts.fira-code ];
 
+  # Codex's system layer, under ~/.codex/config.toml, which stays Codex's own.
+  # Nix updates Codex; its startup check would offer npm or brew instead.
+  environment.etc."codex/config.toml".text = ''
+    check_for_update_on_startup = false
+  '';
+
   security.pam.services.sudo_local = {
     enable = true;
     touchIdAuth = true;
