@@ -43,7 +43,8 @@ in
     remapCapsLockToEscape = true;
   };
 
-  # nix-darwin applies hidutil only during activation; reapply after login.
+  # nix-darwin's boot daemon (org.nixos.activate-system) reapplies the mapping,
+  # but only once its checks pass; this agent covers a boot where they abort.
   launchd.user.agents.keyboard-remapping.serviceConfig = {
     ProgramArguments = [
       "/usr/bin/hidutil"
@@ -78,7 +79,6 @@ in
       NSAutomaticWindowAnimationsEnabled = false;
       NSDocumentSaveNewDocumentsToCloud = false;
       NSNavPanelExpandedStateForSaveMode = true;
-      NSNavPanelExpandedStateForSaveMode2 = true;
       NSScrollAnimationEnabled = false;
       NSUseAnimatedFocusRing = false;
       NSWindowResizeTime = 0.001;
@@ -92,7 +92,6 @@ in
       autohide = true;
       autohide-delay = 0.0;
       autohide-time-modifier = 0.0;
-      expose-animation-duration = 0.0;
       expose-group-apps = true;
       launchanim = false;
       minimize-to-application = true;
@@ -100,7 +99,6 @@ in
       show-process-indicators = true;
       show-recents = false;
       showDesktopGestureEnabled = false;
-      showLaunchpadGestureEnabled = false;
       showMissionControlGestureEnabled = true;
       wvous-br-corner = 1;
       persistent-apps = [
@@ -150,6 +148,9 @@ in
       TrackpadThreeFingerVertSwipeGesture = 2;
       TrackpadFourFingerHorizSwipeGesture = 2;
       TrackpadFourFingerVertSwipeGesture = 0;
+      # No pinch to the Apps view: macOS 27 no longer reads Dock's
+      # showLaunchpadGestureEnabled, so the trackpad keys gate it.
+      TrackpadFourFingerPinchGesture = 0;
     };
 
     screencapture = {
@@ -296,14 +297,27 @@ in
           enabled = false;
           name = "MENU_SPOTLIGHT_SUGGESTIONS";
         }
+        {
+          enabled = false;
+          name = "MENU_WEBSEARCH";
+        }
+        {
+          enabled = false;
+          name = "TIPS";
+        }
       ];
 
       "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
-      "com.apple.desktopservices" = {
-        DSDontWriteNetworkStores = true;
-        DSDontWriteUSBStores = true;
-      };
+      "com.apple.desktopservices".DSDontWriteNetworkStores = true;
       "com.apple.dock".workspaces-edge-delay = 0.0;
+
+      # The typed trackpad option covers four fingers only.
+      "com.apple.AppleMultitouchTrackpad".TrackpadFiveFingerPinchGesture = 0;
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad".TrackpadFiveFingerPinchGesture = 0;
+
+      # Finder's window and Get Info zooms, and Quick Look's open and close.
+      "com.apple.finder".DisableAllAnimations = true;
+      NSGlobalDomain.QLPanelAnimationDuration = 0.0;
     };
   };
 
