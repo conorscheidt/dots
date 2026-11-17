@@ -29,9 +29,9 @@
           {
             name = "vscode-python-envs";
             publisher = "ms-python";
-            version = "1.42.0";
+            version = "1.44.0";
             arch = "darwin-arm64";
-            hash = "sha256-5MU408AWJ5KnjB5dtD2Ce3i+pnGAS1YoWLH6G13bXSA=";
+            hash = "sha256-kb01n9TIyIS989URzKhi8C2xNS3y4SYo6wLADNmx+v4=";
           }
         ];
       userSettings = {

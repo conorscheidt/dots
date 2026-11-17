@@ -78,7 +78,7 @@ in
     # DJ library tooling: Soulseek batch fetch, transcode checks, tagging, key detection
     pkgs.slsk-batchdl
     pkgs.spek
-    pkgs.sox
+    pkgs.sox_ng
     pkgs.flac
     pkgs.mp3val
     pkgs.ffmpeg
