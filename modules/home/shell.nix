@@ -90,11 +90,6 @@ in
         set -g hydro_symbol_git_behind " ⇣"
         set -g hydro_cmd_duration_threshold 750
         set -g fish_prompt_pwd_dir_length 1
-        set -g fish_vi_force_cursor 1
-        set -g fish_cursor_default block
-        set -g fish_cursor_insert line
-        set -g fish_cursor_replace_one underscore
-        set -g fish_cursor_visual block
         set -gx fzf_preview_dir_cmd eza --all --icons=always --color=always
         set -gx fzf_preview_file_cmd bat --style=numbers --color=always
         set -g fzf_diff_highlighter delta --paging=never
@@ -327,10 +322,6 @@ in
       };
     };
   };
-
-  # The package's vendor conf.d hook also runs in non-interactive fish; this
-  # user file masks it by name, leaving the interactive hook below.
-  xdg.configFile."fish/conf.d/direnv.fish".text = "";
 
   # zoxide's default only skips $HOME; build trees and scratch directories
   # otherwise outrank real projects.
