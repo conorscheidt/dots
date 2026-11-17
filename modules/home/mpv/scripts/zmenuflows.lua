@@ -664,34 +664,6 @@ local SETTINGS = {
 			end
 		end,
 	},
-	-- {
-	--     id = 'look',
-	--     label = 'Color look',
-	--     icon = 'graphic_eq',
-	--     state = function() return (mp.get_property_native('user-data/look') or 'reference'), false end,
-	--     fire = function()
-	--         local v = mp.get_property_native('user-data/look') or 'reference'; mp.commandv('script-message-to', 'prefs',
-	--             'set-look', v == 'vivid' and 'reference' or 'vivid')
-	--     end
-	-- },
-	-- {
-	--     id = 'ssim',
-	--     label = 'SSim downscale (4K)',
-	--     icon = 'movie',
-	--     state = function()
-	--         local v = mp.get_property_native('user-data/ssim'); return v and 'on' or 'off', v and true or false
-	--     end,
-	--     fire = function() mp.commandv('script-message-to', 'ssim', 'ssim-toggle') end
-	-- },
-	-- {
-	--     id = 'denoise',
-	--     label = 'Denoise (nlmeans)',
-	--     icon = 'eco',
-	--     state = function()
-	--         local v = mp.get_property_native('user-data/denoise'); return v and 'on' or 'off', v and true or false
-	--     end,
-	--     fire = function() mp.commandv('script-binding', 'denoise/toggle') end
-	-- },
 	{
 		id = "peak",
 		label = "HDR peak detect",
@@ -713,53 +685,6 @@ local SETTINGS = {
 			return gamma == "pq" and "PQ" or gamma == "hlg" and "HLG" or "SDR", false
 		end,
 		fire = toggle_hdr,
-	},
-	{
-		id = "target-prim",
-		label = "Target primaries",
-		icon = "palette",
-		state = function()
-			return mp.get_property("target-prim") or "auto", false
-		end,
-		fire = function()
-			mp.command("cycle target-prim")
-		end,
-		-- fire = function() mp.command('cycle-values target-prim auto bt.709 bt.2020 apple display-p3') end
-	},
-	{
-		id = "target-trc",
-		label = "Target transfer",
-		icon = "two_sliders",
-		state = function()
-			return mp.get_property("target-trc") or "auto", false
-		end,
-		fire = function()
-			mp.command("cycle target-trc")
-		end,
-		-- fire = function() mp.command('cycle-values target-trc auto bt.1886 gamma2.2 gamma2.8 linear') end
-	},
-	{
-		id = "icc-profile-auto",
-		label = "ICC profile auto",
-		icon = "display",
-		state = function()
-			local v = mp.get_property_native("icc-profile-auto")
-			return v and "on" or "off", v and true or false
-		end,
-		fire = function()
-			mp.command("cycle icc-profile-auto")
-		end,
-	},
-	{
-		id = "tscale",
-		label = "tscale kernel",
-		icon = "fast_forward",
-		state = function()
-			return mp.get_property("tscale") or "oversample", false
-		end,
-		fire = function()
-			mp.command("cycle tscale")
-		end,
 	},
 	{
 		id = "seekboost",
