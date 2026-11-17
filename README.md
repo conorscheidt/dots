@@ -23,9 +23,10 @@ toolchains belong in their own dev shells.
 
 `modules/home/mpv` holds mpv's configuration, scripts and shaders. Finder and
 Terminal use the same wrapped package. The Finder bundle has a distinct ID so
-LaunchServices can distinguish it from the bare nixpkgs app. uosc, thumbfast
-and autoload come from nixpkgs, with local patches for the custom controls and
-Dolby Vision thumbnails. `~/.config/mpv/user.conf` holds local OpenSubtitles
+LaunchServices can distinguish it from the bare nixpkgs app. thumbfast and
+autoload come from nixpkgs, thumbfast with a local patch for Dolby Vision
+thumbnails; subtitle downloads use uosc's OpenSubtitles client, but uosc
+itself is not loaded. `~/.config/mpv/user.conf` holds local OpenSubtitles
 credentials. Watch history, resume positions and title preferences also live
 outside the Nix store.
 
