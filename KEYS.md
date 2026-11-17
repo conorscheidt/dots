@@ -11,6 +11,7 @@ One rule per modifier. `keys` prints this page; Cmd-/ shows it from anywhere.
 ## Workspace (Cmd, in a shell or in Neovim)
 
     Cmd-K              pick a project; a new one opens in Neovim, resumed
+    Cmd-K Ctrl-D       kill the highlighted session
     Cmd-T              new window
     Cmd-1 … 9          go to window
     Cmd-Shift-[ ]      previous, next window

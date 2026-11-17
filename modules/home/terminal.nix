@@ -29,10 +29,12 @@ in
   ];
 
   # A project opened from the picker (Cmd-K) starts in Neovim, which resumes
-  # its last session (nvim/editing.nix).
+  # its last session (nvim/editing.nix). Its preview lists directories with
+  # eza rather than plain ls.
   xdg.configFile."sesh/sesh.toml".text = ''
     [default_session]
     startup_command = "nvim"
+    preview_command = "eza --all --icons=always --color=always --group-directories-first {}"
   '';
 
   programs.ghostty = {
@@ -184,8 +186,14 @@ in
       # fish marks prompts with OSC 133; vi copy mode has no default key for them.
       bind -T copy-mode-vi [ send -X previous-prompt
       bind -T copy-mode-vi ] send -X next-prompt
-      bind s display-popup -E -w 60% -h 50% \
-        "set -l target (sesh list --icons | fzf --ansi --no-sort --prompt '  ' --height 100%); if test -n \"\$target\"; sesh connect \"\$target\"; end"
+      # Cmd-K. Ctrl-D kills the highlighted session (= matches the name exactly)
+      # and reloads the list; non-session rows ignore it.
+      bind s display-popup -E -w 80% -h 70% \
+        "set -l target (sesh list --icons | fzf --ansi --no-sort --prompt '  ' --height 100% \
+          --header 'Ctrl-D kill session' \
+          --bind 'ctrl-d:execute-silent(tmux kill-session -t ={2..})+reload(sesh list --icons)' \
+          --preview 'sesh preview {}' --preview-window 'right,55%,<50(down,50%)'); \
+        if test -n \"\$target\"; sesh connect \"\$target\"; end"
       # Cmd-W, Cmd-G and Cmd-F act on what is in front: on Neovim through its
       # Alt-w/g/f maps when it is the pane, on tmux otherwise. An idle shell
       # closes without the question.
