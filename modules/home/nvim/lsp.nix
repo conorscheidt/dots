@@ -179,7 +179,7 @@ in
             # Point at the project's .venv (uv or venv) without activating it.
             before_init = mkRaw ''
               function(_, config)
-                local python = require("core").venv_python(config.root_dir)
+                local python = require("core").venv_bin(config.root_dir, "python")
                 if python then
                   config.settings = vim.tbl_deep_extend("force", config.settings or {}, { python = { pythonPath = python } })
                 end
@@ -188,8 +188,17 @@ in
           };
         };
         ruff = server {
-          # basedpyright owns hover.
-          config.on_attach = mkRaw "function(client) client.server_capabilities.hoverProvider = false end";
+          config = {
+            # The project's ruff, whose version decides the default rules.
+            cmd = mkRaw ''
+              function(dispatchers, config)
+                local bin = require("core").venv_bin(config.root_dir, "ruff") or "ruff"
+                return vim.lsp.rpc.start({ bin, "server" }, dispatchers, { cwd = config.root_dir })
+              end
+            '';
+            # basedpyright owns hover.
+            on_attach = mkRaw "function(client) client.server_capabilities.hoverProvider = false end";
+          };
         };
 
         clangd = {

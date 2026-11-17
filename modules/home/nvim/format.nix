@@ -10,6 +10,8 @@ let
   inherit (config.lib.nixvim) mkRaw;
 
   web = mkRaw "function(buf) return require('core').web_formatters(buf) end";
+  # The project's ruff, as for the language server (lsp.nix).
+  ruff = mkRaw ''function(_, ctx) return require("core").venv_bin(ctx.filename, "ruff") or "ruff" end'';
   webFiletypes = [
     "javascript"
     "javascriptreact"
@@ -80,10 +82,14 @@ in
             lsp_format = "prefer";
           });
         formatters = {
-          ruff_fix.append_args = [
-            "--extend-select"
-            "I"
-          ];
+          ruff_fix = {
+            command = ruff;
+            append_args = [
+              "--extend-select"
+              "I"
+            ];
+          };
+          ruff_format.command = ruff;
           oxfmt.require_cwd = true;
           "biome-check".require_cwd = true;
           # Run the project's Prettier so its plugins and version apply.

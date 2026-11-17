@@ -210,7 +210,7 @@ in
       enable = true;
       # Nixvim folds this setup into dap's lazy hook; its module must already
       # be on runtimepath when debugging any language, not only Python.
-      resolvePython = "function() return require('core').venv_python(vim.api.nvim_buf_get_name(0)) end";
+      resolvePython = "function() return require('core').venv_bin(vim.api.nvim_buf_get_name(0), 'python') end";
     };
 
     plugins.neotest = {
@@ -222,7 +222,7 @@ in
           enable = true;
           settings = {
             runner = "pytest";
-            python = mkRaw ''function() return require("core").venv_python(vim.fn.getcwd()) or "python3" end'';
+            python = mkRaw ''function() return require("core").venv_bin(vim.fn.getcwd(), "python") or "python3" end'';
             dap.justMyCode = false;
           };
         };

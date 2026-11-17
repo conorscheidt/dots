@@ -185,16 +185,17 @@ function M.formatexpr()
   return conform.formatexpr()
 end
 
--- The project's virtualenv interpreter (uv and venv both create .venv),
--- else an activated one.
-function M.venv_python(path)
+-- A tool from the project's virtualenv (uv and venv both create .venv),
+-- else from an activated one, else nil.
+function M.venv_bin(path, name)
   local root = path and vim.fs.root(path, ".venv")
-  local python = root and vim.fs.joinpath(root, ".venv/bin/python")
-  if python and vim.uv.fs_stat(python) then
-    return python
+  local bin = root and vim.fs.joinpath(root, ".venv/bin", name)
+  if bin and vim.uv.fs_stat(bin) then
+    return bin
   end
   local venv = vim.env.VIRTUAL_ENV
-  return venv and vim.fs.joinpath(venv, "bin/python") or nil
+  bin = venv and vim.fs.joinpath(venv, "bin", name)
+  return bin and vim.uv.fs_stat(bin) and bin or nil
 end
 
 -- clangd that matches the compiler builds use. Inside a devShell the shell's
