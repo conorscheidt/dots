@@ -2,7 +2,8 @@ final: prev: {
   # nixpkgs' mixxx builds from source for Linux only.
   mixxx-bin = final.callPackage ./mixxx-bin { };
   openfader = final.callPackage ./openfader { };
-  # Serato DJ Lite drives the Mixtrack; the house DDJ-FLX10 needs Serato DJ Pro (hardware-unlocked), same library.
+  # Mixxx drives the Mixtrack, so Serato DJ Lite is built on demand, not
+  # installed. The house DDJ-FLX10 needs Serato DJ Pro (hardware-unlocked), same library.
   serato-dj-lite = final.callPackage ./serato-dj-lite { };
   instant-space-switcher =
     final.lib.warnIf (final.lib.versionAtLeast prev.instant-space-switcher.version "3.1")

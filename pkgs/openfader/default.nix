@@ -6,11 +6,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "openfader";
-  version = "0.2.12";
+  version = "0.2.13";
 
   src = fetchurl {
     url = "https://github.com/OpenRsG/OpenFadeR/releases/download/v${finalAttrs.version}/OpenFadeR-${finalAttrs.version}-macos-arm64.zip";
-    hash = "sha256-yWHm5xVLuUTmKhT9Mfx1gEA5ApVQ4caU3cwrzdQVqFM=";
+    hash = "sha256-KXt1AFLiWvDpe15X4Ea44VzGZEjEATzLKz/divxmQXk=";
   };
 
   nativeBuildInputs = [ unzip ];
