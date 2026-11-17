@@ -74,7 +74,15 @@
         source =
           pkgs.runCommand "source-checks"
             {
-              src = ./.;
+              # Only what the linters read, so Lua, mpv or wallpaper edits keep
+              # the check cached.
+              src = pkgs.lib.fileset.toSource {
+                root = ./.;
+                fileset = pkgs.lib.fileset.unions [
+                  ./statix.toml
+                  (pkgs.lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
+                ];
+              };
               nativeBuildInputs = with pkgs; [
                 nixfmt
                 deadnix
@@ -83,7 +91,7 @@
             }
             ''
               cd "$src"
-              nixfmt --check flake.nix hosts modules pkgs
+              find . -name '*.nix' -exec nixfmt --check {} +
               deadnix --fail .
               statix check .
               touch "$out"
