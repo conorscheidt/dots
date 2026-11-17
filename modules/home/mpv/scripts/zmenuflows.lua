@@ -63,7 +63,7 @@ mp.add_key_binding(nil, "audio", function()
 	track_menu("audio")
 end)
 
--- ── chapters + playlist popups (bespoke; replace uosc/chapters, uosc/playlist) ──
+-- ── chapters + playlist popups ──────────────────────────────────────────────
 local function chapters_menu()
 	local ch = mp.get_property_native("chapter-list", {})
 	if #ch == 0 then
@@ -166,8 +166,8 @@ local function skip_menu()
 end
 mp.add_key_binding(nil, "autoskip", skip_menu)
 
--- ── bespoke OpenSubtitles download (replaces uosc/download-subtitles) ──────
--- nixpkgs' uosc wrapper exports its ziggy binary.
+-- ── bespoke OpenSubtitles download ─────────────────────────────────────────
+-- The mpv wrapper exports uosc's ziggy client (default.nix).
 local ZIGGY = os.getenv("MPV_UOSC_ZIGGY")
 -- The key stays in the unmanaged user.conf, which perseries.lua loads.
 local function apikey()
@@ -448,7 +448,7 @@ local function do_download(v)
 	end)
 end
 
--- ── bespoke file browser (replaces uosc/open-file) ─────────────────────────
+-- ── bespoke file browser ───────────────────────────────────────────────────
 local VIDEO_EXT = { mkv = 1, mp4 = 1, m4v = 1, avi = 1, mov = 1, webm = 1, ts = 1, flv = 1 }
 local function is_video(name)
 	local e = name:match("%.([^.]+)$")

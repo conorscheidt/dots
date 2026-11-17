@@ -11,16 +11,6 @@ let
   lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
   duti = lib.getExe pkgs.duti;
 
-  # The local OSC replaces uosc's visible elements.
-  uosc = pkgs.mpvScripts.uosc.overrideAttrs (prev: {
-    patches = [ ./uosc-fork.patch ];
-    # Its fonts go into ~~/fonts instead: font directories would make the
-    # wrapper switch the OSD from CoreText to a private fontconfig.
-    passthru = prev.passthru // {
-      fontDirectories = [ ];
-    };
-  });
-
   thumbfast = pkgs.mpvScripts.thumbfast.overrideAttrs {
     patches = [ ./thumbfast-dovi.patch ];
   };
@@ -30,9 +20,15 @@ let
   mpv =
     (pkgs.mpv.override {
       scripts = [
-        uosc
         thumbfast
         pkgs.mpvScripts.autoload
+      ];
+      # zmenuflows.lua downloads subtitles with uosc's OpenSubtitles client; the
+      # uosc script itself is not loaded.
+      extraMakeWrapperArgs = [
+        "--set"
+        "MPV_UOSC_ZIGGY"
+        (lib.getExe' pkgs.mpvScripts.uosc.tools "ziggy")
       ];
     }).overrideAttrs
       (old: {
@@ -53,9 +49,10 @@ let
     hash = "sha256-iaNtM6lLYY3Shtbk712DWqayGIi/iofoASCysZqm3Kc=";
   };
 
-  # Copied so the 44 MiB icon package stays out of the closure.
+  # The scripts draw their icons from Phosphor-Fill. Copied so the 44 MiB icon
+  # package stays out of the closure.
   fonts = pkgs.runCommand "mpv-fonts" { } ''
-    install -Dm644 -t "$out" ${phosphor}/src/{regular,bold,fill}/*.ttf ${uosc}/share/fonts/*/*
+    install -Dm644 -t "$out" ${phosphor}/src/fill/Phosphor-Fill.ttf
   '';
 
   shaders = pkgs.symlinkJoin {

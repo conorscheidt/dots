@@ -1,6 +1,6 @@
 -- osc.lua — bespoke macOS OSC. Full-width floating bar, FLEX timeline.
 -- Transport sits left of the flexible timeline. Tracks and display controls
--- are grouped on the right. uosc OSC is disabled at source.
+-- are grouped on the right.
 -- Animated: eased reveal (slide+fade), hover scale/brighten, momentum-free bar.
 
 local assdraw = require("mp.assdraw")

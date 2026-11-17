@@ -1,5 +1,5 @@
 -- menu.lua — bespoke anchored-popup list menu (ASS OSD overlay).
--- Replaces uosc's menus AND the old right-side sheet. A popup opens ANCHORED at
+-- A popup opens ANCHORED at
 -- the OSC button it belongs to (rises out of it), sized to its content, with
 -- vsync-locked buttery scroll, width-aware truncation (+ auto tooltip for
 -- clipped names), Phosphor icons, and a scale-from-anchor open/close animation.
