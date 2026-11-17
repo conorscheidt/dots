@@ -604,8 +604,10 @@ local function toggle_hdr()
 		mp.osd_message("Current video is SDR", 1.5)
 		return
 	end
+	-- Undo or reapply the whole [hdr-xdr] profile, so its HDR-only settings never
+	-- leak into the SDR view.
 	local native = mp.get_property("target-colorspace-hint") ~= "yes"
-	mp.set_property("target-colorspace-hint", native and "yes" or "no")
+	mp.command(native and "apply-profile hdr-xdr" or "apply-profile hdr-xdr restore")
 	mp.osd_message(native and "HDR output: XDR" or "HDR output: SDR tone mapping", 1.5)
 end
 mp.add_key_binding(nil, "toggle-hdr", toggle_hdr)
