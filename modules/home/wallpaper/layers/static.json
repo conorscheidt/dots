@@ -1,0 +1,107 @@
+{
+ "version": 4,
+ "canvas": [
+  3024,
+  1964
+ ],
+ "disc": {
+  "cx": 1975,
+  "cy": 960,
+  "rad": 715,
+  "d": 1430,
+  "x0": 1260,
+  "y0": 245
+ },
+ "palette": {
+  "ink": "#160a0b",
+  "bone": "#e4d2bb",
+  "sea": "#b4a493",
+  "ash": "#5a4641",
+  "ground_far": "#2a0a0f",
+  "ground_near": "#4a1118"
+ },
+ "ruling": {
+  "pitch": 6.0,
+  "wave": 0.5,
+  "seed": 3,
+  "c0": 715,
+  "terms": [
+   [
+    0.62,
+    105.08337001717048,
+    -0.2631894934039003,
+    5.034555946803014
+   ],
+   [
+    0.3,
+    53.281727762604135,
+    -0.4058713577596008,
+    2.721416827037463
+   ],
+   [
+    0.16,
+    24.842884736056252,
+    -0.34026108536292143,
+    4.615484364724211
+   ]
+  ],
+  "note": "u = (Y - c0)/pitch + sum_k A_k sin(2pi/(lam_k pitch) (X - d/2) + gc_k 2pi/(lam_k pitch) (Y - d/2) + ph_k)/pitch, A_k = wave pitch w_k; X, Y in disc-box px (pixel centres at i + 0.5); integer u = a line centre (moon_engraved field_ruled + wave_field)"
+ },
+ "order": "CEFADBJ",
+ "days": 30,
+ "des": {
+  "rough": 0.08,
+  "limb_dark": 0.3,
+  "term": 0.07,
+  "shade": 0.6,
+  "rim_k": 0.3,
+  "rim_w": 6.0,
+  "rim_cres": 30.0,
+  "k_bleach": 0.12,
+  "close_w": 0.3,
+  "close_g": 1.0,
+  "dl_close": 0.3,
+  "close_min": 0.35,
+  "rule_w": 0.12,
+  "rule_point": 0.9,
+  "rule_shape": 0.0,
+  "rule_jag": 0.4,
+  "rule_end": 0.4,
+  "d_night": 0.12,
+  "dl_full": 0.7,
+  "alb_k": 0.12,
+  "alb_ash": 0.12,
+  "alb_max": 0.15,
+  "ash_g0": 1.6,
+  "ash_gamma": 1.0,
+  "ash_tol": 0.1,
+  "ash_step": 0.15,
+  "m_qmax": 0.5,
+  "m_floor": 0.3,
+  "m_gamma": 0.9,
+  "m_point": 0.9,
+  "m_ghost_px": 0.2,
+  "m_ghost_reach": 0.1,
+  "m_ghost_gain": 1.0,
+  "m_ghost_lift": 1.6,
+  "q0": 0.1,
+  "rho0": 0.06,
+  "rho1": 0.16,
+  "qh": 0.34,
+  "rhoh": 0.42,
+  "jag": 0.18,
+  "qc": 0.18,
+  "rhoc0": 0.1,
+  "rhoc1": 0.55,
+  "jag_c": 0.45,
+  "c_eq": 0.5,
+  "cor_deg": 36.0,
+  "qmax": 0.55,
+  "seed": 7
+ },
+ "files": {
+  "albedo": "albedo.png",
+  "sea": "sea.png",
+  "alpha": "alpha.png"
+ }
+}

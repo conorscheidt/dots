@@ -6,6 +6,7 @@
     ./dev.nix
     ./vscode.nix
     ./apps.nix
+    ./wallpaper
     ./mpv
     ./brave.nix
     ./ai.nix
