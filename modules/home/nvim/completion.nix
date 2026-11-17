@@ -9,16 +9,34 @@ in
   programs.nixvim = {
     plugins.friendly-snippets.enable = true;
 
+    # Where blink.cmp's get_lsp_capabilities() differs from Neovim's, declared
+    # up front so servers that start before blink loads get the same.
+    lsp.servers."*".config.capabilities.textDocument.completion = {
+      completionItem = {
+        commitCharactersSupport = false;
+        preselectSupport = false;
+        insertTextModeSupport.valueSet = [ 1 ];
+        resolveSupport.properties = [
+          "documentation"
+          "detail"
+          "additionalTextEdits"
+          "command"
+          "data"
+        ];
+      };
+      insertTextMode = 1;
+    };
+
     plugins.blink-cmp = {
       enable = true;
-      # blink's own plugin/ script registers its capabilities through
-      # vim.lsp.config("*"); this option only feeds the legacy plugins.lsp.
+      # This option only feeds the legacy plugins.lsp; blink's plugin/ script
+      # registers the same capabilities as below, too late for servers
+      # started before it loads.
       setupLspCapabilities = false;
-      # Loading before the first buffer is read keeps its capabilities ahead
-      # of every language server start (servers start on FileType).
+      # After the first frame (its fuzzy library and config cost ~10 ms), or
+      # at the first insert or cmdline if that comes sooner.
       lazyLoad.settings.event = [
-        "BufReadPre"
-        "BufNewFile"
+        "DeferredUIEnter"
         "InsertEnter"
         "CmdlineEnter"
       ];

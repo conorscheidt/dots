@@ -165,10 +165,11 @@ in
     };
     # Insert-mode autopairs that reuse an unmatched closer (`foo|)` + `(`
     # gives `foo(|)`), from an indent-aware parser that also marks unmatched
-    # delimiters. Loaded with the first buffer so those marks are there in
-    # Normal mode before any typing. Its parser lacks HTML, CSS, YAML and
-    # Astro, so the builtin matchparen stays. The cmdline is left alone: 0.7.1
-    # judges it by the current buffer's parse state.
+    # delimiters. Loaded right after the first frame (its highlighter attaches
+    # at the next redraw), so those marks are there in Normal mode before any
+    # typing. Its parser lacks HTML, CSS, YAML and Astro, so the builtin
+    # matchparen stays. The cmdline is left alone: 0.7.1 judges it by the
+    # current buffer's parse state.
     plugins.blink-pairs = {
       enable = true;
       settings = {
@@ -248,8 +249,7 @@ in
         };
       };
       lazyLoad.settings.event = [
-        "BufReadPost"
-        "BufNewFile"
+        "DeferredUIEnter"
         "InsertEnter"
       ];
     };
@@ -283,10 +283,8 @@ in
     plugins.mini-hipatterns = {
       enable = true;
       settings.highlighters.hex_color = mkRaw ''require("mini.hipatterns").gen_highlighter.hex_color()'';
-      lazyLoad.settings.event = [
-        "BufReadPost"
-        "BufNewFile"
-      ];
+      # Enables itself in every open window on setup.
+      lazyLoad.settings.event = "DeferredUIEnter";
     };
     # Indentation detected from the file (Biome projects indent with tabs).
     # It runs after FileType, so options.nix's 2 spaces and the C family's 4
@@ -576,10 +574,8 @@ in
         max_lines = 3;
         multiline_threshold = 1;
       };
-      lazyLoad.settings.event = [
-        "BufReadPost"
-        "BufNewFile"
-      ];
+      # Updates the current window when it is enabled.
+      lazyLoad.settings.event = "DeferredUIEnter";
     };
     plugins.ts-autotag = {
       enable = true;
@@ -607,10 +603,8 @@ in
     plugins.todo-comments = {
       enable = true;
       lazyLoad.settings = {
-        event = [
-          "BufReadPost"
-          "BufNewFile"
-        ];
+        # Highlights every open window on setup.
+        event = "DeferredUIEnter";
         keys = [
           (key "]t" ''function() require("todo-comments").jump_next() end'' "Next Todo Comment")
           (key "[t" ''function() require("todo-comments").jump_prev() end'' "Prev Todo Comment")
@@ -684,10 +678,8 @@ in
 
     plugins.gitsigns = {
       enable = true;
-      lazyLoad.settings.event = [
-        "BufReadPre"
-        "BufNewFile"
-      ];
+      # After the first frame; setup attaches to every buffer already open.
+      lazyLoad.settings.event = "DeferredUIEnter";
       settings = {
         signs = {
           add.text = "▎";
