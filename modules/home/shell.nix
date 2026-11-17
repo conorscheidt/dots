@@ -109,6 +109,10 @@ in
           '';
         };
         fish_mode_prompt = "";
+        # tmux titles the window itself. fish's default title calls prompt_pwd,
+        # whose local fish_prompt_pwd_dir_length fires hydro's git rev-parse
+        # on every title update: about 20 ms from Enter to the next prompt.
+        fish_title = "";
         _expand_dots = {
           description = "Expand ... to ../.., one level per extra dot";
           body = "string repeat -n (math (string length -- $argv[1]) - 1) ../ | string trim -r -c /";
