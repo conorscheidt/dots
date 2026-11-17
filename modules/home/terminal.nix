@@ -144,7 +144,6 @@ in
       set -g default-command "exec ${reattach} -- ${pkgs.coreutils}/bin/env -u __HM_SESS_VARS_SOURCED ${pkgs.fish}/bin/fish"
       set -s extended-keys on
       set -s extended-keys-format csi-u
-      set -as terminal-features ',xterm-ghostty:RGB:extkeys:usstyle:clipboard:sync:hyperlinks:focus:cstyle'
       set -g set-clipboard on
       set -g allow-passthrough on
       set -g detach-on-destroy off
@@ -215,6 +214,19 @@ in
         set -wF @drawer '#{pane_id}'
       }
       bind / display-popup -E -w 90 -h 90% -T ' keys ' '${keys}/bin/keys'
+      # tmux 3.8 colours its built-in modes (choose-tree, customize, copy-mode
+      # marks, scrollbars) from these; the styles below stay explicit.
+      set -s theme dark
+      set -s dark-theme-black '${c.bg0}'
+      set -s dark-theme-white '${c.fg}'
+      set -s dark-theme-light-grey '${c.grey1}'
+      set -s dark-theme-dark-grey '${c.bg1}'
+      set -s dark-theme-green '${c.green}'
+      set -s dark-theme-yellow '${c.yellow}'
+      set -s dark-theme-red '${c.red}'
+      set -s dark-theme-blue '${c.blue}'
+      set -s dark-theme-cyan '${c.aqua}'
+      set -s dark-theme-magenta '${c.purple}'
       set -g status-position top
       set -g status on
       set -g status-justify left
