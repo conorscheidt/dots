@@ -42,6 +42,22 @@ let
         +'lua if not (vim.o.packpath:find("-vim-pack-dir", 1, true) and (vim.env.VIMINIT or ""):find("dofile(", 1, true)) then vim.cmd.cquit() end' +qa
     '';
   });
+
+  # Neovim puts its own git first on its PATH (gitsigns, :terminal, lazygit
+  # inside it). 2.56.1 fixes six CVEs and is still in nixpkgs' staging.
+  git =
+    lib.warnIf (lib.versionAtLeast pkgs.git.version "2.56.1")
+      "git: nixpkgs has ${pkgs.git.version}; drop the pin in nvim/default.nix"
+      (
+        pkgs.git.overrideAttrs {
+          version = "2.56.1";
+          # nixpkgs builds src from `version`, not finalAttrs.
+          src = pkgs.fetchurl {
+            url = "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz";
+            hash = "sha256-8LC/iSZLm9LhxkA2PnUpZDmJ2nYoFgBHPFB0XNNKYH8=";
+          };
+        }
+      );
 in
 {
   imports = [
@@ -80,6 +96,7 @@ in
     withPerl = false;
     withPython3 = false;
     withRuby = false;
+    dependencies.git.package = git;
     # Skip 0.12's blocking terminal-background query (~10 ms per launch);
     # 'background' stays dark, which Ghostty always is.
     env.NVIM_NOTTYFAST = "1";
