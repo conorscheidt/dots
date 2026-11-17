@@ -14,7 +14,7 @@ local ICON = "Phosphor-Fill"
 local FONT = "SF Pro Rounded"
 
 local GLYPH = {
-	settings = "\xE2\x89\xB2",
+	settings = "\xEE\x89\xB2", -- Phosphor sliders, as on the bar's settings button
 	movie = "\xEE\x9E\x92",
 	fast_forward = "\xEE\x9A\xA6",
 	bolt = "\xEE\x8B\x9E",

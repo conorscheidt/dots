@@ -59,7 +59,6 @@ let
     name = "mpv-shaders";
     paths = [
       pkgs.anime4k
-      ./shaders
       (pkgs.linkFarm "mpv-upstream-shaders" {
         "CfL_Prediction.glsl" = pkgs.fetchurl {
           url = "https://raw.githubusercontent.com/Artoriuz/glsl-chroma-from-luma-prediction/066dff964b83aa34e893de25d590874bf8c8e94f/CfL_Prediction.glsl";

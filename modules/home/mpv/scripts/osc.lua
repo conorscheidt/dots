@@ -25,7 +25,6 @@ local GLYPH = {
 	folder = "\xEE\x89\x8A",
 	fullscreen = "\xEE\x82\xA6",
 	fullscreen_exit = "\xEE\x82\x9E",
-	settings = "\xE2\x89\xB2",
 	check = "\xEE\x86\x82",
 	arrow_upward = "\xEE\x82\x8E",
 	movie = "\xEE\x9E\x92",

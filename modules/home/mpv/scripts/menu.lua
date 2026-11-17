@@ -80,7 +80,6 @@ local GLYPH = {
     folder = '\xEE\x89\x8A',
     fullscreen = '\xEE\x82\xA6',
     fullscreen_exit = '\xEE\x82\x9E',
-    OLD_settings = '\xEE\x89\xB2',
     check = '\xEE\x86\x82',
     arrow_upward = '\xEE\x82\x8E',
     movie = '\xEE\x9E\x92',
@@ -98,7 +97,7 @@ local GLYPH = {
     list = '\xEE\x8B\xB0',
     block = '\xEE\x8F\x9E',
     palette = '\xEE\x9B\x88',
-    settings = '\xE2\x89\xB2',
+    settings = '\xEE\x89\xB2',
     two_sliders = '\xEE\x88\xAA',
     display = '\xEE\x8C\xAE'
 }
