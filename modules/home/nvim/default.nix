@@ -1,8 +1,48 @@
 {
+  config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
+let
+  # nixpkgs wraps Neovim in a bash script: Nix's bash and one dedupe block per
+  # PATH entry add ~16 ms to every launch. The same wrapper compiled by
+  # makeBinaryWrapper adds ~2 ms. Its --add-flags splits on whitespace, so the
+  # packpath `--cmd "set ..."` flags become --add-flag pairs.
+  wrapped = config.programs.nixvim.build.nvimPackage;
+  args = wrapped.generatedWrapperArgs;
+  # `--add-flags '--cmd "X"'` -> `--add-flag --cmd --add-flag X`; null for
+  # anything else after --add-flags.
+  binaryArgs = lib.imap0 (
+    i: arg:
+    if arg == "--add-flags" then
+      [
+        "--add-flag"
+        "--cmd"
+        "--add-flag"
+      ]
+    else if i > 0 && lib.elemAt args (i - 1) == "--add-flags" then
+      builtins.match ''--cmd "([^"]*)"'' arg
+    else
+      [ arg ]
+  ) args;
+  binaryWrappable =
+    lib.elem pkgs.makeWrapper wrapped.nativeBuildInputs
+    && !lib.elem null binaryArgs
+    && !lib.hasInfix "--add-flags" wrapped.wrapperArgs;
+  binaryWrapped = wrapped.overrideAttrs (old: {
+    nativeBuildInputs = map (
+      p: if p == pkgs.makeWrapper then pkgs.makeBinaryWrapper else p
+    ) old.nativeBuildInputs;
+    generatedWrapperArgs = lib.concatLists binaryArgs;
+    # The flags and the multi-line VIMINIT survive the C string escaping.
+    postBuild = old.postBuild + ''
+      $out/bin/nvim --headless -u NONE -i NONE -n \
+        +'lua if not (vim.o.packpath:find("-vim-pack-dir", 1, true) and (vim.env.VIMINIT or ""):find("dofile(", 1, true)) then vim.cmd.cquit() end' +qa
+    '';
+  });
+in
 {
   imports = [
     inputs.nixvim.homeModules.nixvim
@@ -18,6 +58,13 @@
     ./cp.nix
     ./latex.nix
   ];
+
+  # nixvim's package keeps the bash wrapper; this copy of it shadows its
+  # nvim, vi and vim.
+  home.packages = lib.optional binaryWrappable (lib.hiPrio binaryWrapped);
+  warnings =
+    lib.optional (!binaryWrappable)
+      "nvim: nixpkgs' Neovim wrapper changed; update or drop the makeBinaryWrapper override in nvim/default.nix";
 
   programs.nixvim = {
     enable = true;

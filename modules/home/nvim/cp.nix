@@ -18,7 +18,8 @@
 let
   inherit (config.lib.nixvim) mkRaw toLuaObject;
   inherit (config.programs.nixvim) plugins;
-  nvim = "${config.programs.nixvim.build.package}/bin/nvim";
+  # The profile's nvim: the binary-wrapped one (default.nix).
+  nvim = "${config.home.profileDirectory}/bin/nvim";
 
   # cp/<name>.lua -> lua/cp/<name>.lua (init.lua is `require("cp")`)
   luaModules =
