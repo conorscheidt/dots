@@ -571,6 +571,34 @@ local function poke()
 	end
 end
 
+-- The wheel seeks only over the timeline. The bindings exist only while it is
+-- hovered, so elsewhere the wheel keeps its input.conf meaning.
+local function scroll_timeline(direction, event)
+	if s.menu_open or hit(s.mx, s.my) ~= "tl" then return end
+	s.timeline_scroll = s.timeline_scroll + direction * math.abs(event.scale or 1)
+	local steps = math.floor(math.abs(s.timeline_scroll))
+	if steps == 0 then return end
+	if s.timeline_scroll < 0 then steps = -steps end
+	s.timeline_scroll = s.timeline_scroll - steps
+	mp.commandv("no-osd", "seek", steps * 10, "relative+keyframes")
+end
+local wheel_bound = false
+local function bind_wheel(on)
+	if on == wheel_bound then return end
+	wheel_bound = on
+	if on then
+		mp.add_forced_key_binding("WHEEL_UP", "osc-wu", function(event)
+			scroll_timeline(1, event)
+		end, { complex = true })
+		mp.add_forced_key_binding("WHEEL_DOWN", "osc-wd", function(event)
+			scroll_timeline(-1, event)
+		end, { complex = true })
+	else
+		mp.remove_key_binding("osc-wu")
+		mp.remove_key_binding("osc-wd")
+	end
+end
+
 mp.observe_property("mouse-pos", "native", function(_, p)
 	if not p then
 		return
@@ -581,10 +609,12 @@ mp.observe_property("mouse-pos", "native", function(_, p)
 		s.hover = nil
 		s.tl_frac = nil
 		s.timeline_scroll = 0
+		bind_wheel(false)
 		return
 	end
 	local id, frac = hit(p.x, p.y)
 	s.hover = id
+	bind_wheel(id == "tl" and not s.menu_open)
 	if id ~= "tl" then s.timeline_scroll = 0 end
 	-- reveal ONLY when the cursor is near the bar (bottom band) or on an element
 	-- (previously any movement anywhere flashed the bar).
@@ -657,21 +687,6 @@ mp.add_forced_key_binding("MBTN_LEFT", "osc-click", function()
 	end
 	poke()
 end)
-local function scroll_timeline(direction, event)
-	if s.menu_open or hit(s.mx, s.my) ~= "tl" then return end
-	s.timeline_scroll = s.timeline_scroll + direction * math.abs(event.scale or 1)
-	local steps = math.floor(math.abs(s.timeline_scroll))
-	if steps == 0 then return end
-	if s.timeline_scroll < 0 then steps = -steps end
-	s.timeline_scroll = s.timeline_scroll - steps
-	mp.commandv("no-osd", "seek", steps * 10, "relative+keyframes")
-end
-mp.add_forced_key_binding("WHEEL_UP", "osc-wu", function(event)
-	scroll_timeline(1, event)
-end, { complex = true })
-mp.add_forced_key_binding("WHEEL_DOWN", "osc-wd", function(event)
-	scroll_timeline(-1, event)
-end, { complex = true })
 
 mp.observe_property("pause", "bool", function(_, v)
 	s.pause = v or false
@@ -699,6 +714,7 @@ mp.observe_property("user-data/preset", "native", function(_, v)
 end)
 mp.observe_property("user-data/menu-open", "bool", function(_, v)
 	s.menu_open = v or false
+	if s.menu_open then bind_wheel(false) end
 	poke()
 end)
 mp.observe_property("osd-dimensions", "native", function(_, v)
