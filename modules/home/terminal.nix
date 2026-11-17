@@ -16,8 +16,10 @@ let
       -e 's/^## (.*)/\x1b[1;36m\1\x1b[0m/' \
       -e 's/`([^`]*)`/\x1b[32m\1\x1b[0m/g' ${../../KEYS.md} > $out
   '';
+  # -+F undoes $LESS's quit-if-one-screen, which would close the popup at once
+  # on a screen tall enough for the whole page.
   keys = pkgs.writeShellScriptBin "keys" ''
-    exec ${pkgs.less}/bin/less -R -Ps' q close   / search' ${keysPage}
+    exec ${pkgs.less}/bin/less -+F -R -Ps' q close   / search' ${keysPage}
   '';
 in
 {

@@ -18,7 +18,7 @@
     sessionVariables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
-      PAGER = "less -FRX";
+      PAGER = "less";
       # Agents and scripts read man pages through pipes, where nvim would wait.
       MANPAGER = toString (
         pkgs.writeShellScript "manpager" ''
@@ -39,6 +39,17 @@
     NowPlaying = 24;
     Sound = 18;
     VoiceControl = 8;
+  };
+
+  # Nix's less instead of Apple's 668. The options go to $LESS through lesskey,
+  # so they apply to every less, not only $PAGER.
+  programs.less = {
+    enable = true;
+    options = {
+      quit-if-one-screen = true;
+      RAW-CONTROL-CHARS = true;
+      no-init = true;
+    };
   };
 
   programs.zsh = {
