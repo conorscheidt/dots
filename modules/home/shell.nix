@@ -20,6 +20,20 @@ let
   hook = name: command: pkgs.runCommand "${name}.fish" { } "${command} > $out";
   direnvHook = hook "direnv-hook" "${lib.getExe pkgs.direnv} hook fish";
   zoxideInit = hook "zoxide-init" "${lib.getExe pkgs.zoxide} init fish --cmd cd";
+
+  # Neither fd nor ripgrep descends into these, even with --hidden.
+  searchIgnores = [
+    ".git/"
+    ".direnv/"
+    ".venv/"
+    "node_modules/"
+    "target/"
+    ".cache/"
+    ".Trash/"
+    ".cargo/registry/"
+    ".npm/"
+    ".bun/"
+  ];
 in
 {
   home.packages = with pkgs; [
@@ -241,31 +255,15 @@ in
     fd = {
       enable = true;
       hidden = true;
-      ignores = [
-        ".git/"
-        ".direnv/"
-        ".venv/"
-        "node_modules/"
-        "target/"
-        ".cache/"
-        ".Trash/"
-        ".cargo/registry/"
-        ".npm/"
-        ".bun/"
-      ];
+      ignores = searchIgnores;
     };
     ripgrep = {
       enable = true;
       arguments = [
         "--smart-case"
         "--hidden"
-        "--glob=!.git"
-        "--glob=!.direnv"
-        "--glob=!.venv"
-        "--glob=!node_modules"
-        "--glob=!target"
-        "--glob=!.cache"
-      ];
+      ]
+      ++ map (d: "--glob=!${lib.removeSuffix "/" d}") searchIgnores;
     };
 
     fzf = {
