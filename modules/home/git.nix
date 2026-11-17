@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   c = import ../theme.nix;
 in
@@ -6,6 +6,24 @@ in
   programs = {
     git = {
       enable = true;
+      # 2.56.1 fixes six CVEs (one is RCE on a recursive clone) and is still in
+      # staging-next. Only the user's git: a global overlay rebuilds everything
+      # that uses git at build time.
+      package =
+        lib.warnIf (lib.versionAtLeast pkgs.git.version "2.56.1")
+          "git: nixpkgs has ${pkgs.git.version}; drop the override in modules/home/git.nix"
+          (
+            pkgs.git.overrideAttrs (
+              finalAttrs: _: {
+                version = "2.56.1";
+                # package.nix builds src from its own let-bound version.
+                src = pkgs.fetchurl {
+                  url = "https://www.kernel.org/pub/software/scm/git/git-${finalAttrs.version}.tar.xz";
+                  hash = "sha256-8LC/iSZLm9LhxkA2PnUpZDmJ2nYoFgBHPFB0XNNKYH8=";
+                };
+              }
+            )
+          );
       lfs.enable = true;
       ignores = [
         ".DS_Store"
