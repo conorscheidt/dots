@@ -42,7 +42,10 @@ let
       "ihienfbdfdamhmhhiokjnjmpjgbenedg" # Canvas Refined
     ];
     net.network_prediction_options = 3;
-    webrtc.ip_handling_policy = "disable_non_proxied_udp";
+    # Hides local addresses but keeps UDP; disable_non_proxied_udp pushes calls
+    # onto TCP relays when no proxy is set. Behind NordVPN the public
+    # interface is the tunnel.
+    webrtc.ip_handling_policy = "default_public_interface_only";
     brave = {
       tabs = {
         vertical_tabs_enabled = true;
@@ -77,6 +80,25 @@ let
       shields.advanced_view_enabled = true;
     };
   };
+
+  # Removing a declaration does not delete the imported defaults key, so
+  # activation deletes these. Extensions are installed through Home Manager's
+  # External Extensions files; ExtensionInstallForcelist requires mandatory
+  # policy, unavailable here. The rest cannot be recommended, so Brave
+  # ignored them.
+  stalePolicies = [
+    "NetworkPredictionOptions"
+    "ExtensionInstallForcelist"
+    "BraveAIChatEnabled"
+    "BraveRewardsDisabled"
+    "BraveVPNDisabled"
+    "BraveWalletDisabled"
+    "TorDisabled"
+    "DnsOverHttpsMode"
+    "DnsOverHttpsTemplates"
+    "QuicAllowed"
+    "HighEfficiencyModeEnabled"
+  ];
 
   jq = lib.getExe pkgs.jq;
   apply = pkgs.writeShellScriptBin "brave-apply-config" ''
@@ -120,22 +142,13 @@ in
     extensions = map (id: { inherit id; }) extensionIds;
   };
 
-  # User defaults are recommended policy values, not managed device policy.
-  # Only policies supporting recommendations can take effect here.
-  targets.darwin.defaults."com.brave.Browser" = {
-    BraveAIChatEnabled = false;
-    BraveRewardsDisabled = true;
-    BraveVPNDisabled = true;
-    BraveWalletDisabled = true;
-    TorDisabled = true;
-    DnsOverHttpsMode = "secure";
-    DnsOverHttpsTemplates = "https://chrome.cloudflare-dns.com/dns-query";
-    QuicAllowed = true;
-    # Leave NetworkPredictionOptions unset: its policy enum has no Extended
-    # value. The profile's net.network_prediction_options = 3 selects it.
-    MetricsReportingEnabled = false;
-    HighEfficiencyModeEnabled = true;
-  };
+  # User defaults are recommended policy values, not managed device policy,
+  # and only policies that can be recommended take effect. The profile merge
+  # covers the rest: DoH, Memory Saver and the hidden Leo, Rewards, Wallet and
+  # VPN buttons.
+  # Leave NetworkPredictionOptions unset: its policy enum has no Extended
+  # value. The profile's net.network_prediction_options = 3 selects it.
+  targets.darwin.defaults."com.brave.Browser".MetricsReportingEnabled = false;
 
   home.packages = [ apply ];
 
@@ -143,10 +156,7 @@ in
   xdg.configFile."brave/extension-settings".source = ./brave-settings;
 
   home.activation.braveConfig = lib.hm.dag.entryAfter [ "writeBoundary" "setDarwinDefaults" ] ''
-    # Removing declarations does not delete already-imported defaults keys.
-    # Extensions are installed through Home Manager's External Extensions files;
-    # ExtensionInstallForcelist requires mandatory policy, unavailable here.
-    for key in NetworkPredictionOptions ExtensionInstallForcelist; do
+    for key in ${lib.concatStringsSep " " stalePolicies}; do
       if /usr/bin/defaults read com.brave.Browser "$key" >/dev/null 2>&1; then
         run /usr/bin/defaults delete com.brave.Browser "$key"
       fi
