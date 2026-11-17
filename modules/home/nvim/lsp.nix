@@ -421,6 +421,9 @@ in
           ./patches/rustaceanvim-standalone.patch
           ./patches/rustaceanvim-quiet-standalone.patch
         ];
+        # Upstream's integration suite fails at random (E95, buffer name
+        # taken); the require check still loads every module.
+        doCheck = false;
       });
       settings = {
         # Standalone (CP) files: the edition the runner compiles with.
