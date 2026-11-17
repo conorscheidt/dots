@@ -61,7 +61,8 @@ in
       # The default adds -uu (hidden and ignored files).
       grepprg = "rg --vimgrep";
       ignorecase = true;
-      jumpoptions = "view";
+      # Ctrl-O keeps the view and skips buffers deleted since.
+      jumpoptions = "view,clean";
       laststatus = 3;
       linebreak = true;
       list = true;
