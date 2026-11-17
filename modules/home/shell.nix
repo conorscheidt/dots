@@ -45,7 +45,6 @@ in
           fzf-fish
           autopair
           sponge
-          puffer
         ]
       );
       # Man-page completions rebuild locally on most updates; fish and the
@@ -56,7 +55,7 @@ in
       '';
       interactiveShellInit = ''
         # Set the variable rather than calling the function so plugins that
-        # bind on its change event (autopair, puffer) bind vi insert mode too.
+        # bind on its change event (autopair) bind vi insert mode too.
         set -g fish_key_bindings fish_vi_key_bindings
         set -g fish_greeting
         set -g fish_color_normal ${hex c.fg}
@@ -115,6 +114,15 @@ in
           '';
         };
         fish_mode_prompt = "";
+        _expand_dots = {
+          description = "Expand ... to ../.., one level per extra dot";
+          body = "string repeat -n (math (string length -- $argv[1]) - 1) ../ | string trim -r -c /";
+        };
+        # Fails on an empty history, which leaves !! as typed.
+        _last_command = {
+          description = "Print the previous command line";
+          body = "set -q history[1]; and echo -- $history[1]";
+        };
         fish_user_key_bindings = ''
           for mode in default insert visual
             bind -M $mode ctrl-f accept-autosuggestion
@@ -160,6 +168,16 @@ in
         };
       };
       shellAbbrs = {
+        # ... and !! as in other shells, expanded on space or Enter.
+        dotdot = {
+          regex = "\\.\\.\\.+";
+          position = "anywhere";
+          function = "_expand_dots";
+        };
+        "!!" = {
+          position = "anywhere";
+          function = "_last_command";
+        };
         g = "git";
         gs = "git status --short --branch";
         ga = "git add";
