@@ -11,8 +11,14 @@
     uv
     python3
     bun
-    nodejs
+    # The newest major in nixpkgs, for scripts and tools outside a project.
+    nodejs_latest
   ];
 
-  home.sessionVariables.RUST_BACKTRACE = "1";
+  home.sessionVariables = {
+    RUST_BACKTRACE = "1";
+    # Panics keep their backtraces; error values (anyhow, eyre) stop paying
+    # for a capture each. A project that wants them sets 1 in its devShell.
+    RUST_LIB_BACKTRACE = "0";
+  };
 }
