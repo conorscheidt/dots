@@ -56,9 +56,11 @@ function M.ts_major(root)
   return tonumber(tostring(version or ""):match("(%d+)")) or 0
 end
 
--- TypeScript 7 ships the native `tsc --lsp`; older projects keep tsserver.
+-- TypeScript 7 ships the native `tsc --lsp`; projects pinned below it keep
+-- tsserver. No declared version (plain JS, scratch files) means current, 7.
 function M.ts_native(root)
-  return M.ts_major(root) >= 7
+  local major = M.ts_major(root)
+  return major == 0 or major >= 7
 end
 
 -- Nearest directory that configures Tailwind (config file or dependency).
