@@ -164,6 +164,10 @@ in
     };
   };
 
+  # Gemini's "send crash reports and usage data" switch. The app keys its
+  # settings by account slot; user1 is the first signed-in account.
+  targets.darwin.defaults."com.google.GeminiMacOS".user1_shouldSendCrashesAndUsageData = false;
+
   targets.darwin.defaults."com.interversehq.InstantSpaceSwitcher" = {
     gestureSpeed = 2000;
     hideMenuBarIcon = true;
