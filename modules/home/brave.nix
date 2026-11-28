@@ -28,6 +28,7 @@ let
       stats.reporting_enabled = false;
     };
     user_experience_metrics.reporting_enabled = false;
+    tor.tor_disabled = true;
     performance_tuning.high_efficiency_mode = {
       state = 2;
       aggressiveness = 0;
@@ -35,6 +36,11 @@ let
   };
 
   preferences = {
+    # 2 = strict HTTPS upgrades; 2 = forget a site's storage when it closes.
+    profile.default_content_setting_values = {
+      httpsUpgrades = 2;
+      brave_remember_1p_storage = 2;
+    };
     extensions.pinned_extensions = [
       "pejdijmoenmkgeppbflobdenhhabjlaj" # iCloud Passwords
       "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
@@ -82,25 +88,6 @@ let
     };
   };
 
-  # Removing a declaration does not delete the imported defaults key, so
-  # activation deletes these. Extensions are installed through Home Manager's
-  # External Extensions files; ExtensionInstallForcelist requires mandatory
-  # policy, unavailable here. The rest cannot be recommended, so Brave
-  # ignored them.
-  stalePolicies = [
-    "NetworkPredictionOptions"
-    "ExtensionInstallForcelist"
-    "BraveAIChatEnabled"
-    "BraveRewardsDisabled"
-    "BraveVPNDisabled"
-    "BraveWalletDisabled"
-    "TorDisabled"
-    "DnsOverHttpsMode"
-    "DnsOverHttpsTemplates"
-    "QuicAllowed"
-    "HighEfficiencyModeEnabled"
-  ];
-
   jq = lib.getExe pkgs.jq;
   apply = pkgs.writeShellScriptBin "brave-apply-config" ''
     set -eu
@@ -137,6 +124,8 @@ let
   '';
 in
 {
+  # Extensions come from External Extensions files: ExtensionInstallForcelist
+  # needs mandatory policy, which user defaults cannot provide.
   programs.brave = {
     enable = true;
     package = null; # The declarative cask owns the app and vendor updates.
@@ -155,11 +144,6 @@ in
   xdg.configFile."brave/extension-settings".source = ./brave-settings;
 
   home.activation.braveConfig = lib.hm.dag.entryAfter [ "writeBoundary" "setDarwinDefaults" ] ''
-    for key in ${lib.concatStringsSep " " stalePolicies}; do
-      if /usr/bin/defaults read com.brave.Browser "$key" >/dev/null 2>&1; then
-        run /usr/bin/defaults delete com.brave.Browser "$key"
-      fi
-    done
     run ${apply}/bin/brave-apply-config
   '';
 
