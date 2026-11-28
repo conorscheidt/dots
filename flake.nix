@@ -27,6 +27,8 @@
     determinate = {
       url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
       inputs.nixpkgs.follows = "nixpkgs";
+      # Only the version of its nix is read here; no second nixpkgs to fetch.
+      inputs.nix.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
