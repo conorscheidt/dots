@@ -22,6 +22,9 @@ in
   # Nix updates Codex; its startup check would offer npm or brew instead.
   environment.etc."codex/config.toml".text = ''
     check_for_update_on_startup = false
+
+    [analytics]
+    enabled = false
   '';
 
   security.pam.services.sudo_local = {

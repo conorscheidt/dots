@@ -39,10 +39,21 @@ in
     mutableSettings = true;
     settings = {
       hooks.PreToolUse = rtkHook "claude";
-      # Applied by Claude Code itself, so it holds however it is launched (T3
-      # Code too); unlike DISABLE_AUTOUPDATER it also blocks `claude update`
-      # and `claude install`.
-      env.DISABLE_UPDATES = "1";
+      # Applied by Claude Code itself, so they hold however it is launched (T3
+      # Code too).
+      env = {
+        # Unlike DISABLE_AUTOUPDATER, which the nixpkgs wrapper already sets,
+        # it also blocks `claude update` and `claude install`.
+        DISABLE_UPDATES = "1";
+        # No analytics, crash reports, feedback uploads or surveys. Not
+        # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: that one also blocks the
+        # usage endpoint, and T3 Code reads its limit bars through the CLI.
+        DISABLE_TELEMETRY = "1";
+        DO_NOT_TRACK = "1";
+        DISABLE_ERROR_REPORTING = "1";
+        DISABLE_FEEDBACK_COMMAND = "1";
+        CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY = "1";
+      };
       # It needs typescript-language-server on PATH; vtsls below replaces it.
       enabledPlugins."typescript-lsp@claude-plugins-official" = false;
     };
@@ -81,6 +92,15 @@ in
       };
     };
   };
+
+  # mutableSettings only adds and replaces keys, so a variable set by hand
+  # outlives its removal here. This one must stay unset (see env above).
+  home.activation.claudeCodeUsage = lib.hm.dag.entryAfter [ "claudeCodeSettings" ] ''
+    f="$HOME/.claude/settings.json"
+    if [ -e "$f" ] && cleaned=$(${lib.getExe pkgs.jq} -e 'select(.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC != null) | del(.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC)' "$f" 2>/dev/null); then
+      [[ -v DRY_RUN ]] || printf '%s\n' "$cleaned" > "$f"
+    fi
+  '';
 
   # The global instructions plus ~/AGENTS.md, which agents started in ~ read as
   # project instructions. Edits made through the apps are kept as

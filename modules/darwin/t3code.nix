@@ -31,20 +31,24 @@ let
       value = "beforeCacheExpires";
       locked = false;
     };
-    limits.providers.instances = {
-      codex = {
-        locked = false;
-        binaryPath = "${profile}/codex";
-        launchArgs = lib.escapeShellArgs (
-          lib.concatMap (value: [
-            "-c"
-            value
-          ]) overrides
-        );
-      };
-      claudeAgent = {
-        locked = false;
-        binaryPath = "${profile}/claude";
+    limits = {
+      # Product analytics and relay tracing off; a limit can only disable.
+      telemetry = false;
+      providers.instances = {
+        codex = {
+          locked = false;
+          binaryPath = "${profile}/codex";
+          launchArgs = lib.escapeShellArgs (
+            lib.concatMap (value: [
+              "-c"
+              value
+            ]) overrides
+          );
+        };
+        claudeAgent = {
+          locked = false;
+          binaryPath = "${profile}/claude";
+        };
       };
     };
   };

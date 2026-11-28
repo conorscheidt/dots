@@ -19,6 +19,8 @@
       EDITOR = "nvim";
       VISUAL = "nvim";
       PAGER = "less";
+      # The opt-out many CLIs honour; T3 Code reads it from the login shell.
+      DO_NOT_TRACK = "1";
       # Agents and scripts read man pages through pipes, where nvim would wait.
       MANPAGER = toString (
         pkgs.writeShellScript "manpager" ''
