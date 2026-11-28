@@ -63,5 +63,8 @@
     envExtra = "export SHELL_SESSIONS_DISABLE=1";
   };
 
+  # As in darwin/system.nix: no offline copy of the option reference.
+  manual.manpages.enable = false;
+
   xdg.enable = true;
 }

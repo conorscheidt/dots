@@ -27,6 +27,11 @@ in
     enabled = false
   '';
 
+  # No nix-darwin manual, option man pages or GNU info; nixd documents the
+  # options in the editor. Man pages of installed programs are unaffected.
+  documentation.enable = false;
+  programs.info.enable = false;
+
   security.pam.services.sudo_local = {
     touchIdAuth = true;
     reattach = true;
