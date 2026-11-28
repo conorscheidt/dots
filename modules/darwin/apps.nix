@@ -16,6 +16,7 @@
       "autodesk-fusion"
       "brave-browser"
       "chatgpt"
+      "google-gemini"
       "nordvpn"
       "slack"
       "t3-code@nightly"

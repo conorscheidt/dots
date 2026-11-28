@@ -2,7 +2,7 @@
 
 My Apple Silicon macOS setup, managed with nix-darwin and Home Manager.
 Determinate Nix runs the daemon; Nix owns CLI tools and most apps. Declarative
-Homebrew casks provide vendor-updated Brave, Slack, ChatGPT and a few other apps.
+Homebrew casks provide vendor-updated Brave, Slack, ChatGPT, Gemini and a few other apps.
 The shell and editor use fish, tmux, Ghostty and Nixvim,
 with Gruvbox Material throughout.
 The wallpaper is tonight's Moon with a Doré engraving for Paradise Lost printed inside it, lit by the real phase; `modules/home/wallpaper` composes the 30 days of the lunar month at build time and a launchd agent shows today's.
