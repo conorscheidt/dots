@@ -129,7 +129,10 @@ in
 
   programs.tmux = {
     enable = true;
-    shell = "${pkgs.fish}/bin/fish";
+    # Only tmux's `-c` wrappers run in it (default-command, popups, command
+    # windows): sh starts in 2 ms, fish with its config in 14. Panes still
+    # run fish, and default-command sets their SHELL.
+    shell = "/bin/sh";
     terminal = "tmux-256color";
     keyMode = "vi";
     mouse = true;
@@ -143,7 +146,7 @@ in
       # Attach before starting the shell: sudo's PAM-stage reattachment is too
       # late for Touch ID in the current background server. Reload HM's env too.
       # exec replaces the default-shell -c wrapper with the pane's fish.
-      set -g default-command "exec ${reattach} -- ${pkgs.coreutils}/bin/env -u __HM_SESS_VARS_SOURCED ${pkgs.fish}/bin/fish"
+      set -g default-command "exec ${reattach} -- ${pkgs.coreutils}/bin/env -u __HM_SESS_VARS_SOURCED SHELL=${pkgs.fish}/bin/fish ${pkgs.fish}/bin/fish"
       set -s extended-keys on
       set -s extended-keys-format csi-u
       set -g set-clipboard on
@@ -189,11 +192,11 @@ in
       # Cmd-K. Ctrl-D kills the highlighted session (= matches the name exactly)
       # and reloads the list; non-session rows ignore it.
       bind s display-popup -E -w 80% -h 70% \
-        "set -l target (sesh list --icons | fzf --ansi --no-sort --prompt '  ' --height 100% \
+        "target=\$(sesh list --icons | fzf --ansi --no-sort --prompt '  ' --height 100% \
           --header 'Ctrl-D kill session' \
           --bind 'ctrl-d:execute-silent(tmux kill-session -t ={2..})+reload(sesh list --icons)' \
           --preview 'sesh preview {}' --preview-window 'right,55%,<50(down,50%)'); \
-        if test -n \"\$target\"; sesh connect \"\$target\"; end"
+        [ -n \"\$target\" ] && sesh connect \"\$target\""
       # Cmd-W, Cmd-G and Cmd-F act on what is in front: on Neovim through its
       # Alt-w/g/f maps when it is the pane, on tmux otherwise. An idle shell
       # closes without the question.
