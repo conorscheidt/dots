@@ -28,7 +28,6 @@ in
   '';
 
   security.pam.services.sudo_local = {
-    enable = true;
     touchIdAuth = true;
     reattach = true;
   };
@@ -170,6 +169,7 @@ in
     };
 
     loginwindow.GuestEnabled = false;
+    desktopservices.DSDontWriteNetworkStores = true;
     spaces.spans-displays = false;
     universalaccess.reduceMotion = false;
 
@@ -317,7 +317,11 @@ in
       ];
 
       "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
-      "com.apple.desktopservices".DSDontWriteNetworkStores = true;
+      # 2 = declined: Help Apple Improve Search, Improve Siri & Dictation.
+      "com.apple.assistant.support" = {
+        "Search Queries Data Sharing Status" = 2;
+        "Siri Data Sharing Opt-In Status" = 2;
+      };
       "com.apple.dock".workspaces-edge-delay = 0.0;
 
       # The typed trackpad option covers four fingers only.

@@ -22,6 +22,8 @@
       PAGER = "less";
       # The opt-out many CLIs honour; T3 Code reads it from the login shell.
       DO_NOT_TRACK = "1";
+      # Nix owns npm's version; skip its registry poll and upgrade banner.
+      NPM_CONFIG_UPDATE_NOTIFIER = "false";
       # Agents and scripts read man pages through pipes, where nvim would wait.
       MANPAGER = toString (
         pkgs.writeShellScript "manpager" ''
