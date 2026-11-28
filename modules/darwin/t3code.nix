@@ -5,14 +5,16 @@
   ...
 }:
 let
-  profile = "/etc/profiles/per-user/${config.system.primaryUser}/bin";
-  # These tools need the desktop app's host. Disable them only in T3's Codex.
+  user = config.system.primaryUser;
+  inherit (config.users.users.${user}) home;
+  profile = "/etc/profiles/per-user/${user}/bin";
+  # ChatGPT.app writes its tools into the shared ~/.codex/config.toml. These
+  # call back into that app, so T3's Codex cannot start them.
   desktopPlugins = [
     "codex-app-tools@openai-bundled"
     "visualize@openai-bundled"
     "browser@openai-bundled"
     "unified-computer-use@openai-bundled"
-    "computer-use@openai-bundled"
     "documents@openai-primary-runtime"
     "pdf@openai-primary-runtime"
     "spreadsheets@openai-primary-runtime"
@@ -20,7 +22,9 @@ let
     "template-creator@openai-primary-runtime"
   ];
   overrides = [
-    "mcp_servers.computer-use.enabled=false"
+    # Written relative to the desktop app's working directory; given the full
+    # path, the computer-use server runs from any thread.
+    ''mcp_servers.computer-use.command="${home}/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"''
     "mcp_servers.node_repl.enabled=false"
   ]
   ++ map (plugin: ''plugins."${plugin}".enabled=false'') desktopPlugins;
@@ -43,7 +47,10 @@ let
       providers.instances = {
         codex = {
           locked = false;
-          binaryPath = "${profile}/codex";
+          # The computer-use helper answers only OpenAI's signed Codex, so
+          # T3 runs the one ChatGPT.app ships and updates; the Nix codex
+          # stays for the terminal and Neovim.
+          binaryPath = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
           launchArgs = lib.escapeShellArgs (
             lib.concatMap (value: [
               "-c"

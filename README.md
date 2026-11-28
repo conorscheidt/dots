@@ -30,11 +30,13 @@ itself is not loaded. `~/.config/mpv/user.conf` holds local OpenSubtitles
 credentials. Watch history, resume positions and title preferences also live
 outside the Nix store.
 
-T3 Code nightly is a vendor-updated cask; Codex and Claude Code CLIs follow the
-flake. New models can need a Claude Code newer than nixpkgs, so
-`pkgs/default.nix` may pin it ahead; evaluation warns once nixpkgs catches up.
-`modules/darwin/t3code.nix` supplies supported policy defaults for their paths, Claude idle compaction and T3-only desktop-tool overrides. Login, history
-and UI preferences remain mutable. ChatGPT stays installed for its desktop tools.
+T3 Code nightly is a vendor-updated cask, and the Claude Code and Codex CLIs
+follow the flake. `modules/darwin/t3code.nix` writes T3 Code's machine policy:
+no product analytics, the remote features locked off, Claude idle compaction,
+and which binaries it launches. Claude Code is the Nix one. Codex is the one
+inside ChatGPT.app, because the computer-use helper answers only OpenAI's
+signed build; the app's other tools cannot run outside it and are switched off
+for T3. Login, history and UI preferences remain mutable.
 See [project AI integrations](docs/ai-projects.md) for opt-in recipes.
 
 Spotify is the vendor build patched twice: SpotX blocks ads and self-updates,
