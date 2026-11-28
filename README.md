@@ -143,8 +143,12 @@ prompt and `-f` does not suppress missing-file errors.
 A weekly root job prunes system and user generations, keeping at least three
 and everything from the last 14 days. It also drops `result` links older than
 14 days but keeps every direnv root, and logs to `/var/log/nh-clean.log`.
-Determinate Nixd's automatic garbage collector frees the store. Flake updates
-are reviewed before activation.
+Determinate Nixd's automatic garbage collector frees the store.
+
+A nightly user job, on mains power only, runs `nix flake update` and builds the
+system. A lock that builds is committed and announced with a notification; one
+that does not is discarded. Nothing is activated until `nds`. The log is
+`~/Library/Logs/flake-update.log`.
 
 VS Code and its extensions follow `flake.lock`, except Python Environments,
 which nixpkgs lags: its Marketplace version and hash live in

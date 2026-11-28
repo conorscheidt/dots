@@ -10,6 +10,7 @@
     ./mpv
     ./brave.nix
     ./ai.nix
+    ./update.nix
     ./nvim
   ];
 
