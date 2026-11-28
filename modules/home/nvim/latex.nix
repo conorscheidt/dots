@@ -34,12 +34,12 @@ let
       "vimtex: nixpkgs has ${pkgs.vimPlugins.vimtex.version}; drop the master pin in nvim/latex.nix"
       (
         pkgs.vimPlugins.vimtex.overrideAttrs {
-          version = "2.18-unstable-2026-11-13";
+          version = "2.18-unstable-2026-11-27";
           src = pkgs.fetchFromGitHub {
             owner = "lervag";
             repo = "vimtex";
-            rev = "cedc0a172e40d0d1d49670dd0d936d6e2df61de7";
-            hash = "sha256-SV9gxWg+6Grkh4fV2qM7l6ovMQY9nNb6/kajCjmRgKw=";
+            rev = "8787e6d030e9aee63dbe8b445862358a93b421bb";
+            hash = "sha256-X3dxiOd9t6GH5eDvoHChHre+0KXBy4eyrrxzUrEn5W0=";
           };
           # Skim opens every PDF, so the post-compile sync must target the
           # compiled document, not whichever one is in front.
@@ -53,7 +53,7 @@ let
   # 5.26.0 republishes diagnostics for every project file on every edit
   # (texlab#1551); the debounce (#1573) is merged but unreleased.
   texlab =
-    lib.warnIf (lib.versionAtLeast pkgs.texlab.version "5.27")
+    lib.warnIf (lib.versionAtLeast pkgs.texlab.version "5.26.1")
       "texlab: nixpkgs has ${pkgs.texlab.version}; drop the master pin in nvim/latex.nix"
       (
         pkgs.texlab.overrideAttrs (_: rec {
