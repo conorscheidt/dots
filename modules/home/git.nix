@@ -149,6 +149,7 @@ in
       enable = true;
       settings = {
         git_protocol = "https";
+        telemetry = "disabled";
         aliases.co = "pr checkout";
       };
     };

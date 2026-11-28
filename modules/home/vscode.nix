@@ -40,6 +40,10 @@
               ]
             );
       userSettings = {
+        "telemetry.telemetryLevel" = "off";
+        "telemetry.feedback.enabled" = false;
+        "workbench.enableExperiments" = false;
+        "workbench.settings.enableNaturalLanguageSearch" = false;
         "extensions.autoUpdate" = false;
         "extensions.ignoreRecommendations" = true;
         "workbench.colorTheme" = "Gruvbox Material Dark";
