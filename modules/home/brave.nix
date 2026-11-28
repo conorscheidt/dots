@@ -65,8 +65,6 @@ let
         mute_indicator_not_clickable = true;
       };
       new_tab_page = {
-        # Sponsored images.
-        show_branded_background_image = false;
         show_brave_news = false;
         show_brave_vpn = false;
         show_rewards = false;
