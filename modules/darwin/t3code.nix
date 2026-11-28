@@ -34,6 +34,12 @@ let
     limits = {
       # Product analytics and relay tracing off; a limit can only disable.
       telemetry = false;
+      # Remote features nothing here uses: other devices, webhook-started
+      # tasks, tunnels to local servers and importing browser cookies.
+      connect = false;
+      webhookTasks = false;
+      previewTunnel = false;
+      browserCookieImport = false;
       providers.instances = {
         codex = {
           locked = false;
