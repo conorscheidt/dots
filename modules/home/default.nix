@@ -24,8 +24,6 @@
       DO_NOT_TRACK = "1";
       # Determinate's usage events, which DO_NOT_TRACK does not cover.
       DETSYS_IDS_TELEMETRY = "disabled";
-      # Nix owns npm's version; skip its registry poll and upgrade banner.
-      NPM_CONFIG_UPDATE_NOTIFIER = "false";
       # Agents and scripts read man pages through pipes, where nvim would wait.
       MANPAGER = toString (
         pkgs.writeShellScript "manpager" ''

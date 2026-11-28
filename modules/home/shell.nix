@@ -31,7 +31,6 @@ let
     ".cache/"
     ".Trash/"
     ".cargo/registry/"
-    ".npm/"
     ".bun/"
   ];
 in

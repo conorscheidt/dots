@@ -3,7 +3,7 @@
 macOS on an M4 MacBook Pro, configured by nix-darwin + Home Manager (flake at `~/dev/dots`); fish, tmux, Ghostty, Neovim (Nixvim).
 Tools come from Nix. Never suggest `brew install`, global `npm`/`bun`/`cargo install`, or curl-pipe installers: propose the Nix change (a `home.packages` entry or a project devShell), or use `nix shell nixpkgs#tool` for a one-off.
 Projects pin their own toolchains (direnv devShells, `rust-toolchain.toml`, `package.json`); use those rather than the global fallbacks.
-For JavaScript, use bun unless the project pins another package manager; pnpm and corepack aren't installed, so a project that needs them gets them from its devShell.
+For JavaScript, use bun and bunx unless the project pins another package manager; npm, npx, pnpm and corepack aren't installed, so a project that needs them gets them from its devShell.
 Shell output may be compacted by RTK; `rtk proxy <cmd>` gives raw output.
 
 # Output

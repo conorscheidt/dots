@@ -11,8 +11,9 @@
     uv
     python3
     bun
-    # The newest major in nixpkgs, for scripts and tools outside a project.
-    nodejs_latest
+    # The newest major in nixpkgs, for scripts that need Node itself. Slim: no
+    # npm, npx or corepack; bun and bunx do that work.
+    nodejs-slim_latest
   ];
 
   home.sessionVariables = {

@@ -132,8 +132,9 @@ its lockfile after saving. For JavaScript, `pN` opens a prerelease-aware
 upgrade picker. npm/yarn/pnpm/Bun are detected from the project's lockfile;
 bulk npm upgrades preserve range style and run that manager's install.
 Bun is available for compatible projects; `bun run --bun <script>` explicitly
-selects its runtime. `node`/`npm`/`npx` provide standard Node compatibility,
-and dependency actions keep the detected package manager. Bun installs share
+selects its runtime. `node` is there for scripts that need Node itself; npm
+and npx are not installed, so bun and bunx do that work outside projects that
+bring their own. Dependency actions keep the detected package manager. Bun installs share
 its global package cache even when the project runs under Node.
 Project dev shells override these fallbacks.
 Interactive `rm` expands to `trash`, using the native system Trash and
