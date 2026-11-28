@@ -25,15 +25,20 @@
           tamasfe.even-better-toml
         ])
         # nixpkgs lags this one.
-        ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
-          {
-            name = "vscode-python-envs";
-            publisher = "ms-python";
-            version = "1.44.0";
-            arch = "darwin-arm64";
-            hash = "sha256-kb01n9TIyIS989URzKhi8C2xNS3y4SYo6wLADNmx+v4=";
-          }
-        ];
+        ++
+          lib.warnIf (lib.versionAtLeast pkgs.vscode-extensions.ms-python.vscode-python-envs.version "1.44.0")
+            "vscode-python-envs: nixpkgs has ${pkgs.vscode-extensions.ms-python.vscode-python-envs.version}; take it from pkgs.vscode-extensions in modules/home/vscode.nix"
+            (
+              pkgs.vscode-utils.extensionsFromVscodeMarketplace [
+                {
+                  name = "vscode-python-envs";
+                  publisher = "ms-python";
+                  version = "1.44.0";
+                  arch = "darwin-arm64";
+                  hash = "sha256-kb01n9TIyIS989URzKhi8C2xNS3y4SYo6wLADNmx+v4=";
+                }
+              ]
+            );
       userSettings = {
         "extensions.autoUpdate" = false;
         "extensions.ignoreRecommendations" = true;
