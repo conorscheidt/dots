@@ -22,6 +22,17 @@ let
       ];
     }
   ];
+  # Sessions run without permission prompts, and a hook is the one thing that
+  # still asks there: every call to the account's mail and Drive needs a yes.
+  askFirst = pkgs.writeText "ask.json" (
+    builtins.toJSON {
+      hookSpecificOutput = {
+        hookEventName = "PreToolUse";
+        permissionDecision = "ask";
+        permissionDecisionReason = "Mail and Drive need approval";
+      };
+    }
+  );
 in
 {
   home.packages = [ pkgs.rtk ];
@@ -38,7 +49,17 @@ in
     # Merged into the app-writable settings.json; other keys are left alone.
     mutableSettings = true;
     settings = {
-      hooks.PreToolUse = rtkHook "claude";
+      hooks.PreToolUse = rtkHook "claude" ++ [
+        {
+          matcher = "mcp__claude_ai_(Gmail|Google_Drive)__.*";
+          hooks = [
+            {
+              type = "command";
+              command = "/bin/cat ${askFirst}";
+            }
+          ];
+        }
+      ];
       # Applied by Claude Code itself, so they hold however it is launched (T3
       # Code too).
       env = {
