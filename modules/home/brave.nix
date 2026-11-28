@@ -41,7 +41,6 @@ let
       "hhfnghjdeddcfegfekjeihfmbjenlomm" # Web Activity Time Tracker
       "ihienfbdfdamhmhhiokjnjmpjgbenedg" # Canvas Refined
     ];
-    net.network_prediction_options = 3;
     # Hides local addresses but keeps UDP; disable_non_proxied_udp pushes calls
     # onto TCP relays when no proxy is set. Behind NordVPN the public
     # interface is the tunnel.
@@ -60,6 +59,8 @@ let
         mute_indicator_not_clickable = true;
       };
       new_tab_page = {
+        # Sponsored images.
+        show_branded_background_image = false;
         show_brave_news = false;
         show_brave_vpn = false;
         show_rewards = false;
@@ -146,8 +147,6 @@ in
   # and only policies that can be recommended take effect. The profile merge
   # covers the rest: DoH, Memory Saver and the hidden Leo, Rewards, Wallet and
   # VPN buttons.
-  # Leave NetworkPredictionOptions unset: its policy enum has no Extended
-  # value. The profile's net.network_prediction_options = 3 selects it.
   targets.darwin.defaults."com.brave.Browser".MetricsReportingEnabled = false;
 
   home.packages = [ apply ];
