@@ -6,11 +6,8 @@
 {
   programs.vscode = {
     enable = true;
-    package = pkgs.vscode;
-    mutableExtensionsDir = true;
     profiles.default = {
       enableUpdateCheck = false;
-      enableExtensionUpdateCheck = true;
       extensions =
         (with pkgs.vscode-extensions; [
           asvetliakov.vscode-neovim

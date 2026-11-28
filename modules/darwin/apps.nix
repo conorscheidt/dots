@@ -6,17 +6,12 @@
     enableFishIntegration = false;
     enableZshIntegration = false;
     mutableTaps = false;
-    taps = { };
     extraEnv.HOMEBREW_NO_ANALYTICS = "1";
   };
 
   homebrew = {
     enable = true;
-    onActivation = {
-      cleanup = "uninstall";
-      autoUpdate = false;
-      upgrade = false;
-    };
+    onActivation.cleanup = "uninstall";
     casks = [
       "autodesk-fusion"
       "brave-browser"
