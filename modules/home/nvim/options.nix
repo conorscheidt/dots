@@ -6,12 +6,10 @@ let
     options = { inherit desc; };
   };
   inherit (config.lib.nixvim) mkRaw;
-  # Jump to the next/previous diagnostic, optionally of one severity.
+  # Jump to the next/previous diagnostic of one severity.
   jump =
     count: severity:
-    mkRaw "function() vim.diagnostic.jump({ count = ${toString count} * vim.v.count1, severity = ${
-      if severity == null then "nil" else "vim.diagnostic.severity.${severity}"
-    }, on_jump = function(_, bufnr) vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false }) end }) end";
+    mkRaw "function() vim.diagnostic.jump({ count = ${toString count} * vim.v.count1, severity = vim.diagnostic.severity.${severity} }) end";
 in
 {
   programs.nixvim = {
@@ -20,6 +18,7 @@ in
       maplocalleader = ",";
       loaded_netrw = 1;
       loaded_netrwPlugin = 1;
+      loaded_nvim_dir_plugin = 1;
       loaded_gzip = 1;
       loaded_tarPlugin = 1;
       loaded_nvim_zip_plugin = 1;
@@ -86,14 +85,12 @@ in
       shiftround = true;
       shiftwidth = 2;
       shortmess = "ltToOCFWIc";
-      showtabline = 1; # only real tab pages, and only when there is more than one
       showmode = false;
       sidescrolloff = 8;
       signcolumn = "yes";
       smartcase = true;
       smartindent = true;
       smoothscroll = true;
-      spelllang = [ "en" ];
       splitbelow = true;
       splitkeep = "screen";
       splitright = true;
@@ -138,8 +135,6 @@ in
     globals.html_indent_inctags = "p";
 
     diagnostic.settings = {
-      underline = true;
-      update_in_insert = false;
       severity_sort = true;
       virtual_text = {
         spacing = 4;
@@ -147,6 +142,8 @@ in
         prefix = "●";
       };
       float.source = "if_many";
+      # ]d, [d, ]D, [D and the severity jumps below all show the float.
+      jump.on_jump = mkRaw ''function(_, bufnr) vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false }) end'';
       signs.text = mkRaw ''
         {
           [vim.diagnostic.severity.ERROR] = " ",
@@ -313,8 +310,9 @@ in
           desc = "Escape and Clear hlsearch";
         };
       }
-      (map "n" "<leader>ur" "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>"
-        "Redraw / Clear hlsearch / Diff Update"
+      (map "n" "<leader>ur"
+        ''<Cmd>nohlsearch<Bar>diffupdate<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<Bar>normal! <C-L><CR>''
+        "Redraw / Clear hlsearch, Diff and Cursors"
       )
       {
         mode = "n";
@@ -382,8 +380,6 @@ in
         end
       '') "Quickfix List")
       (map "n" "<leader>cd" (mkRaw "vim.diagnostic.open_float") "Line Diagnostics")
-      (map "n" "]d" (jump 1 null) "Next Diagnostic")
-      (map "n" "[d" (jump (-1) null) "Prev Diagnostic")
       (map "n" "]e" (jump 1 "ERROR") "Next Error")
       (map "n" "[e" (jump (-1) "ERROR") "Prev Error")
       (map "n" "]w" (jump 1 "WARN") "Next Warning")
