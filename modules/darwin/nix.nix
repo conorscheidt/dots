@@ -41,10 +41,6 @@ in
     };
   };
 
-  # The module has no switch for the daemon's usage events, and its launchd job
-  # belongs to the installer, so the opt-out goes into launchd's environment.
-  launchd.envVariables.DETSYS_IDS_TELEMETRY = "disabled";
-
   programs.nh = {
     enable = true;
     flake = "${config.users.users.${user}.home}/dev/dots";
