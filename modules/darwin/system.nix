@@ -31,6 +31,9 @@ in
   # options in the editor. Man pages of installed programs are unaffected.
   documentation.enable = false;
   programs.info.enable = false;
+  # It carries a second, stub system; `nix run nix-darwin#darwin-uninstaller`
+  # does the same job should it ever be needed.
+  system.tools.darwin-uninstaller.enable = false;
 
   security.pam.services.sudo_local = {
     touchIdAuth = true;
