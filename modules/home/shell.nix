@@ -293,8 +293,14 @@ in
       enable = true;
       enableFishIntegration = false;
       nix-direnv.enable = true;
-      silent = true;
-      config.global.warn_timeout = "1m";
+      # A changed flake.nix or flake.lock no longer rebuilds the environment at
+      # the next prompt: the cached one stays loaded until `nix-direnv-reload`.
+      stdlib = "nix_direnv_manual_reload";
+      config.global = {
+        # Quiet except for nix-direnv saying the cache is missing or stale.
+        log_filter = "nix-direnv: cache (is|does)";
+        warn_timeout = "1m";
+      };
     };
 
     bottom = {
