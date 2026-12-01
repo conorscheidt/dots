@@ -1,4 +1,5 @@
 # Editing, navigation, treesitter, git signs, sessions and pane movement.
+# The motions VS Code's Neovim shares are in motions.nix.
 {
   config,
   lib,
@@ -29,139 +30,16 @@ let
     };
   };
 
-  # ]c/[c keep Vim's diff-hunk meaning inside diff windows.
-  move = lhs: fn: query: desc: {
-    mode = [
-      "n"
-      "x"
-      "o"
-    ];
-    key = lhs;
-    action = mkRaw ''
-      function()
-        if vim.wo.diff and ("${lhs}"):find("[cC]") then return vim.cmd.normal({ "${lhs}", bang = true }) end
-        -- Buffers without a parser (TeX) would raise E5108.
-        if not vim.treesitter.get_parser(nil, nil, { error = false }) then return end
-        require("nvim-treesitter-textobjects.move").${fn}("${query}", "textobjects")
-      end
-    '';
-    options.desc = desc;
-  };
 in
 {
   programs.nixvim = {
-    plugins.flash = {
-      enable = true;
-      # Loaded after the first frame rather than on the first jump, so f/t/;/,
-      # are flash's char mode all session instead of switching midway.
-      lazyLoad.settings.event = "DeferredUIEnter";
-      lazyLoad.settings.keys = [
-        (modeKey [ "n" "x" "o" ] "s" ''function() require("flash").jump() end'' "Flash")
-        (modeKey [ "n" "x" "o" ] "S" ''function() require("flash").treesitter() end'' "Flash Treesitter")
-        (modeKey "o" "r" ''function() require("flash").remote() end'' "Remote Flash")
-        (modeKey [
-          "o"
-          "x"
-        ] "R" ''function() require("flash").treesitter_search() end'' "Treesitter Search")
-        (modeKey "c" "<c-s>" ''function() require("flash").toggle() end'' "Toggle Flash Search")
-      ];
-    };
+    imports = [ ./motions.nix ];
 
     # mini.nvim modules as separate plugins, each loaded when it is needed;
     # icons stay eager because snacks and which-key ask for them.
     plugins.mini-icons = {
       enable = true;
       mockDevIcons = true;
-    };
-    plugins.mini-ai = {
-      enable = true;
-      settings = {
-        n_lines = 500;
-        # Visual an/in stay Neovim's (treesitter node / LSP selectionRange).
-        mappings = {
-          around_next = "aN";
-          inside_next = "iN";
-          around_last = "aL";
-          inside_last = "iL";
-        };
-        # Tree-sitter functions and classes as mini.ai objects, so counts and
-        # next/last (aNf, iLc) work for them too; tree-sitter-textobjects
-        # only moves.
-        custom_textobjects = {
-          f = mkRaw ''require("mini.ai").gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" })'';
-          c = mkRaw ''require("mini.ai").gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" })'';
-          o = mkRaw ''
-            require("mini.ai").gen_spec.treesitter({
-              a = { "@block.outer", "@conditional.outer", "@loop.outer" },
-              i = { "@block.inner", "@conditional.inner", "@loop.inner" },
-            })
-          '';
-          t = [
-            "<([%p%w]-)%f[^<%w][^<>]->.-</%1>"
-            "^<.->().*()</[^/]->$"
-          ];
-          d = [ "%f[%d]%d+" ];
-          u = mkRaw ''require("mini.ai").gen_spec.function_call()'';
-          U = mkRaw ''require("mini.ai").gen_spec.function_call({ name_pattern = "[%w_]" })'';
-          g = mkRaw ''
-            function(ai_type)
-              local first, last = 1, vim.fn.line("$")
-              if ai_type == "i" then
-                first, last = vim.fn.nextnonblank(first), vim.fn.prevnonblank(last)
-                if first == 0 or last == 0 then return { from = { line = 1, col = 1 } } end
-              end
-              return { from = { line = first, col = 1 }, to = { line = last, col = math.max(vim.fn.getline(last):len(), 1) } }
-            end
-          '';
-        };
-      };
-      lazyLoad.settings.event = "DeferredUIEnter";
-    };
-    plugins.mini-surround = {
-      enable = true;
-      settings.mappings = {
-        add = "gsa";
-        delete = "gsd";
-        find = "gsf";
-        find_left = "gsF";
-        highlight = "gsh";
-        replace = "gsr";
-        update_n_lines = "gsn";
-      };
-      lazyLoad.settings.keys = [
-        {
-          __unkeyed-1 = "gsa";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Add Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsd";
-          desc = "Delete Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsf";
-          desc = "Find Right Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsF";
-          desc = "Find Left Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsh";
-          desc = "Highlight Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsr";
-          desc = "Replace Surrounding";
-        }
-        {
-          __unkeyed-1 = "gsn";
-          desc = "Update MiniSurround.config.n_lines";
-        }
-      ];
     };
     # Insert-mode autopairs that reuse an unmatched closer (`foo|)` + `(`
     # gives `foo(|)`), from an indent-aware parser that also marks unmatched
@@ -253,33 +131,6 @@ in
         "InsertEnter"
       ];
     };
-    # Alt-h/j/k/l resize splits in Normal mode (smart-splits), so mini.move
-    # only moves Visual selections.
-    plugins.mini-move = {
-      enable = true;
-      settings.mappings = {
-        left = "<M-h>";
-        right = "<M-l>";
-        down = "<M-j>";
-        up = "<M-k>";
-        line_left = "";
-        line_right = "";
-        line_down = "";
-        line_up = "";
-      };
-      lazyLoad.settings.keys =
-        map
-          (lhs: {
-            __unkeyed-1 = lhs;
-            mode = "x";
-          })
-          [
-            "<M-h>"
-            "<M-j>"
-            "<M-k>"
-            "<M-l>"
-          ];
-    };
     plugins.mini-hipatterns = {
       enable = true;
       settings.highlighters.hex_color = mkRaw ''require("mini.hipatterns").gen_highlighter.hex_color()'';
@@ -297,154 +148,14 @@ in
       ];
     };
 
-    plugins.yanky = {
-      enable = true;
-      settings = {
-        highlight = {
-          on_yank = false; # the core TextYankPost autocmd already flashes yanks
-          timer = 150;
-        };
-      };
-      # Setup reads the system clipboard (pbpaste, ~40 ms in all), so it also
-      # loads at the first idle moment rather than stalling the first y or p.
-      lazyLoad.settings.event = "CursorHold";
-      lazyLoad.settings.keys = [
-        (modeKey [ "n" "x" ] "<leader>sy" "function() Snacks.picker.yanky() end" "Yank History")
-        {
-          __unkeyed-1 = "y";
-          __unkeyed-2 = "<Plug>(YankyYank)";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Yank Text";
-        }
-        {
-          __unkeyed-1 = "p";
-          __unkeyed-2 = "<Plug>(YankyPutAfter)";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Put Text After Cursor";
-        }
-        {
-          __unkeyed-1 = "P";
-          __unkeyed-2 = "<Plug>(YankyPutBefore)";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Put Text Before Cursor";
-        }
-        {
-          __unkeyed-1 = "gp";
-          __unkeyed-2 = "<Plug>(YankyGPutAfter)";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Put Text After Selection";
-        }
-        {
-          __unkeyed-1 = "gP";
-          __unkeyed-2 = "<Plug>(YankyGPutBefore)";
-          mode = [
-            "n"
-            "x"
-          ];
-          desc = "Put Text Before Selection";
-        }
-        {
-          __unkeyed-1 = "[y";
-          __unkeyed-2 = "<Plug>(YankyCycleForward)";
-          mode = "n";
-          desc = "Cycle Forward Through Yank History";
-        }
-        {
-          __unkeyed-1 = "]y";
-          __unkeyed-2 = "<Plug>(YankyCycleBackward)";
-          mode = "n";
-          desc = "Cycle Backward Through Yank History";
-        }
-        {
-          __unkeyed-1 = "]p";
-          __unkeyed-2 = "<Plug>(YankyPutIndentAfterLinewise)";
-          mode = "n";
-          desc = "Put Indented After Cursor (Linewise)";
-        }
-        {
-          __unkeyed-1 = "[p";
-          __unkeyed-2 = "<Plug>(YankyPutIndentBeforeLinewise)";
-          mode = "n";
-          desc = "Put Indented Before Cursor (Linewise)";
-        }
-        {
-          __unkeyed-1 = ">p";
-          __unkeyed-2 = "<Plug>(YankyPutIndentAfterShiftRight)";
-          mode = "n";
-          desc = "Put and Indent Right";
-        }
-        {
-          __unkeyed-1 = "<p";
-          __unkeyed-2 = "<Plug>(YankyPutIndentAfterShiftLeft)";
-          mode = "n";
-          desc = "Put and Indent Left";
-        }
-        {
-          __unkeyed-1 = "=p";
-          __unkeyed-2 = "<Plug>(YankyPutAfterFilter)";
-          mode = "n";
-          desc = "Put After Applying a Filter";
-        }
-      ];
-    };
+    plugins.yanky.lazyLoad.settings.keys = [
+      (modeKey [ "n" "x" ] "<leader>sy" "function() Snacks.picker.yanky() end" "Yank History")
+    ];
 
     plugins.inc-rename = {
       enable = true;
       # Loaded on attach: lz.n's stub command for `cmd` has no live preview.
       lazyLoad.settings.event = "LspAttach";
-    };
-
-    plugins.dial = {
-      enable = true;
-      lazyLoad.settings = {
-        keys =
-          let
-            dial =
-              mode: dir: g: lhs:
-              modeKey mode lhs ''function() require("dial.map").manipulate("${dir}", "${g}${
-                if mode == "n" then "normal" else "visual"
-              }") end'' "${lib.toSentenceCase dir}";
-          in
-          [
-            (dial "n" "increment" "" "<C-a>")
-            (dial "n" "decrement" "" "<C-x>")
-            (dial "x" "increment" "" "<C-a>")
-            (dial "x" "decrement" "" "<C-x>")
-            (dial "n" "increment" "g" "g<C-a>")
-            (dial "n" "decrement" "g" "g<C-x>")
-            (dial "x" "increment" "g" "g<C-a>")
-            (dial "x" "decrement" "g" "g<C-x>")
-          ];
-        after = mkRaw ''
-          function()
-            local augend = require("dial.augend")
-            require("dial.config").augends:register_group({
-              default = {
-                augend.integer.alias.decimal_int,
-                augend.integer.alias.hex,
-                augend.date.alias["%Y-%m-%d"],
-                augend.constant.alias.bool,
-                augend.semver.alias.semver,
-                augend.constant.new({ elements = { "&&", "||" }, word = false, cyclic = true }),
-                augend.constant.new({ elements = { "let", "const" } }),
-                augend.constant.new({ elements = { "True", "False" } }),
-              },
-            })
-          end
-        '';
-      };
     };
 
     plugins.harpoon = {
@@ -556,21 +267,7 @@ in
           end
         '';
       }
-      {
-        event = [
-          "BufReadPre"
-          "BufNewFile"
-        ];
-        group = "core";
-        once = true;
-        callback = mkRaw ''
-          function()
-            require("nvim-treesitter-textobjects").setup({ move = { set_jumps = true } })
-          end
-        '';
-      }
     ];
-    plugins.treesitter-textobjects.enable = true;
     plugins.treesitter-context = {
       enable = true;
       settings = {
@@ -767,18 +464,6 @@ in
     };
 
     keymaps = [
-      (move "]f" "goto_next_start" "@function.outer" "Next Function Start")
-      (move "]c" "goto_next_start" "@class.outer" "Next Class Start")
-      (move "]a" "goto_next_start" "@parameter.inner" "Next Parameter Start")
-      (move "]F" "goto_next_end" "@function.outer" "Next Function End")
-      (move "]C" "goto_next_end" "@class.outer" "Next Class End")
-      (move "]A" "goto_next_end" "@parameter.inner" "Next Parameter End")
-      (move "[f" "goto_previous_start" "@function.outer" "Prev Function Start")
-      (move "[c" "goto_previous_start" "@class.outer" "Prev Class Start")
-      (move "[a" "goto_previous_start" "@parameter.inner" "Prev Parameter Start")
-      (move "[F" "goto_previous_end" "@function.outer" "Prev Function End")
-      (move "[C" "goto_previous_end" "@class.outer" "Prev Class End")
-      (move "[A" "goto_previous_end" "@parameter.inner" "Prev Parameter End")
       {
         mode = "n";
         key = "<leader>um";

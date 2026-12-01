@@ -13,19 +13,6 @@ let
 in
 {
   programs.nixvim = {
-    globals = {
-      mapleader = " ";
-      maplocalleader = ",";
-      loaded_netrw = 1;
-      loaded_netrwPlugin = 1;
-      loaded_nvim_dir_plugin = 1;
-      loaded_gzip = 1;
-      loaded_tarPlugin = 1;
-      loaded_nvim_zip_plugin = 1;
-      loaded_tutor_mode_plugin = 1;
-      loaded_remote_plugins = 1;
-    };
-
     # Shift held a moment too long: :W, :Wq, :WQ and :Q mean their lowercase.
     extraConfigLua = ''
       for typo, cmd in pairs({ W = "w", Wq = "wq", WQ = "wq", Q = "q", Qa = "qa", QA = "qa" }) do
@@ -35,7 +22,6 @@ in
 
     opts = {
       autowrite = true;
-      clipboard = "unnamedplus";
       cmdheight = 0; # Removes the empty 1-line gap under Lualine NORMAL badge
       completeopt = "menu,menuone,noselect";
       conceallevel = 2;
@@ -59,7 +45,6 @@ in
       formatoptions = "jcroqlnt";
       # The default adds -uu (hidden and ignored files).
       grepprg = "rg --vimgrep";
-      ignorecase = true;
       # Ctrl-O keeps the view and skips buffers deleted since.
       jumpoptions = "view,clean";
       laststatus = 3;
@@ -82,13 +67,10 @@ in
         "skiprtp"
         "folds"
       ];
-      shiftround = true;
       shiftwidth = 2;
       shortmess = "ltToOCFWIc";
-      showmode = false;
       sidescrolloff = 8;
       signcolumn = "yes";
-      smartcase = true;
       smartindent = true;
       smoothscroll = true;
       splitbelow = true;
@@ -96,11 +78,8 @@ in
       splitright = true;
       tabstop = 2;
       termguicolors = true;
-      timeoutlen = 300;
       undofile = true;
-      undolevels = 10000;
       updatetime = 200;
-      virtualedit = "block";
       wildmode = "longest:full,full";
       winborder = "rounded";
       winminwidth = 5;
