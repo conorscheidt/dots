@@ -2,10 +2,9 @@
 # edit suggestions. Both are off in competitive-programming sessions, and the
 # suggestions also stay out of practice repositories (a CP root's markers),
 # where the CLI remains available for coaching.
-{ config, lib, ... }:
+{ config, ... }:
 let
   inherit (config.lib.nixvim) mkRaw;
-  lspconfig = config.programs.nixvim.plugins.lspconfig.package;
 
   guarded =
     body:
@@ -61,11 +60,6 @@ in
             if not ${practice "bufnr"} then on_dir(vim.fs.root(bufnr, ".git")) end
           end
         '';
-        # lspconfig 2.12.0 sends "all"; releases after it default to "off".
-        settings.telemetry.telemetryLevel =
-          lib.warnIf (lib.versionAtLeast lspconfig.version "2.12.1")
-            "nvim-lspconfig: nixpkgs has ${lspconfig.version}; drop the Copilot telemetry setting in nvim/ai.nix"
-            "off";
       };
     };
 
