@@ -604,8 +604,8 @@ local function toggle_hdr()
 		mp.osd_message("Current video is SDR", 1.5)
 		return
 	end
-	-- The HDR auto-profiles step aside while this is set and restore everything
-	-- they changed, so no HDR-only option leaks into the SDR view.
+	-- The HDR auto-profile steps aside while this is set and restores everything
+	-- it changed, so no HDR-only option leaks into the SDR view.
 	local sdr = not mp.get_property_native("user-data/sdr-view")
 	mp.set_property_native("user-data/sdr-view", sdr)
 	mp.osd_message(sdr and "HDR output: SDR tone mapping" or "HDR output: XDR", 1.5)
