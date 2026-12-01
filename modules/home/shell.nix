@@ -206,9 +206,10 @@ in
         m = "mosh";
         rm = "trash";
         rmf = "command rm -rf";
-        nds = "nh darwin switch";
-        ndb = "nh darwin build";
-        ndu = "nh darwin switch --update --ask";
+        # nh's build monitor only draws its live graph outside tmux.
+        nds = "env -u TMUX nh darwin switch";
+        ndb = "env -u TMUX nh darwin build";
+        ndu = "env -u TMUX nh darwin switch --update --ask";
         npa = "nix profile add nixpkgs#";
         npr = "nix profile remove";
         npl = "nix profile list";
