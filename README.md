@@ -53,7 +53,8 @@ extension's settings page. See [the import notes](modules/home/brave-settings/RE
 Home Manager copies its app bundles into `~/Applications/Home Manager Apps`
 for Spotlight and the Dock. Each switch synchronizes those copies with the flake;
 vendor updates belong to cask-managed apps in `/Applications`.
-GUI apps added through `nix profile` are separate from Home Manager's app copies.
+Apps added with `nix profile add` are copied into `~/Applications/Nix Profile Apps`
+whenever the profile changes.
 
 This is a personal configuration. Change the username, paths and Git identity
 before using it; SSH hosts live in an untracked `~/.ssh/config.local`. Activation changes macOS defaults and removes

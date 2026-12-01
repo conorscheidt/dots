@@ -11,6 +11,21 @@ let
   duti = lib.getExe pkgs.duti;
   appDirectory = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}";
   instantSpaceSwitcherBundle = "${appDirectory}/InstantSpaceSwitcher.app";
+
+  # Apps from `nix profile add` land in ~/.nix-profile/Applications, which
+  # Spotlight doesn't index. Copy them out the way copyApps does for
+  # home.packages, into a directory this script owns.
+  profiles = "${config.home.homeDirectory}/.local/state/nix/profiles";
+  syncProfileApps = pkgs.writeShellScript "sync-profile-apps" ''
+    src=${profiles}/profile/Applications
+    dst=${lib.escapeShellArg "${config.home.homeDirectory}/Applications/Nix Profile Apps"}
+    if [[ -d $src ]]; then
+      /bin/mkdir -p "$dst"
+      exec ${lib.getExe pkgs.rsync} --recursive --checksum --perms --links \
+        --copy-unsafe-links --specials --delete --chmod=+w "$src/" "$dst"
+    fi
+    /bin/rm -rf "$dst"
+  '';
   # "#rrggbb" -> [r g b] in 0..1, the form Skim's colour defaults accept.
   rgb =
     hex:
@@ -201,6 +216,21 @@ in
       run /usr/bin/sed -i "" -e '/^storage\.size=/d' -e '$a\
     storage.size=1024' "$prefs"
     fi
+  '';
+
+  # Every `nix profile` change swaps the profile link in this directory. A
+  # switch also syncs, from the terminal, which holds App Management for
+  # replacing notarized bundles.
+  launchd.agents.profile-apps = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${syncProfileApps}" ];
+      WatchPaths = [ profiles ];
+      RunAtLoad = true;
+    };
+  };
+  home.activation.profileApps = lib.hm.dag.entryAfter [ "copyApps" ] ''
+    run ${syncProfileApps}
   '';
 
   launchd.agents.instant-space-switcher = {
