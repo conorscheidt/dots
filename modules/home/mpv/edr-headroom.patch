@@ -1,0 +1,141 @@
+diff --git a/video/out/mac/metal_layer.swift b/video/out/mac/metal_layer.swift
+--- a/video/out/mac/metal_layer.swift
++++ b/video/out/mac/metal_layer.swift
+@@ -98,6 +98,8 @@
+         pixelFormat = .rgba16Float
+         previousColorspace = colorspace
+         backgroundColor = NSColor.black.cgColor
++        // HDR is already mapped to the screen's headroom (see MacCommon).
++        if #available(macOS 15.0, *) { toneMapMode = .never }
+     }
+ 
+     // necessary for when the layer containing window changes the screen
+diff --git a/video/out/mac_common.swift b/video/out/mac_common.swift
+--- a/video/out/mac_common.swift
++++ b/video/out/mac_common.swift
+@@ -25,6 +25,13 @@
+     var swapTime: UInt64 = 0
+     let swapLock: NSCondition = NSCondition()
+ 
++    // The screen's EDR headroom and gamut, kept on the main thread for the
++    // render thread. A screen without EDR has a headroom of 1.
++    let screenLock = NSLock()
++    var headroom: Double = 1
++    var wideGamut: Bool = false
++    var screenObserver: NSObjectProtocol?
++
+     @objc init(_ vo: UnsafeMutablePointer<vo>) {
+         let log = LogHelper(mp_log_new(vo, vo.pointee.log, "mac"))
+         let option = OptionHelper(vo, vo.pointee.global)
+@@ -37,6 +44,14 @@
+         DispatchQueue.main.sync {
+             layer = MetalLayer(common: self)
+             initMisc(vo)
++            // Posted when the headroom changes, e.g. with the brightness.
++            screenObserver = NotificationCenter.default.addObserver(
++                forName: NSApplication.didChangeScreenParametersNotification,
++                object: nil,
++                queue: .main,
++                using: { [weak self] (_) in self?.updateScreenColor() }
++            )
++            updateScreenColor()
+         }
+     }
+ 
+@@ -71,6 +86,7 @@
+ 
+             windowDidResize()
+             updateICCProfile()
++            updateScreenColor()
+         }
+ 
+         return true
+@@ -82,6 +98,7 @@
+         timer?.terminate()
+ 
+         DispatchQueue.main.sync {
++            if let observer = screenObserver { NotificationCenter.default.removeObserver(observer) }
+             window?.delegate = nil
+             window?.close()
+ 
+@@ -109,6 +126,25 @@
+         info.pointee.last_queue_display_time = next?.time ?? -1
+     }
+ 
++    @objc var screenHeadroom: Double { return screenLock.withLock { headroom } }
++    @objc var screenWideGamut: Bool { return screenLock.withLock { wideGamut } }
++
++    // macOS raises the current headroom only while EDR content is on screen,
++    // and announces each change.
++    func updateScreenColor() {
++        guard let screen = window?.screen ?? NSScreen.main else { return }
++        let newHeadroom = max(Double(screen.maximumExtendedDynamicRangeColorComponentValue), 1)
++        let newWideGamut = screen.canRepresent(.p3)
++        let changed = screenLock.withLock {
++            defer { headroom = newHeadroom; wideGamut = newWideGamut }
++            return headroom != newHeadroom || wideGamut != newWideGamut
++        }
++        if changed {
++            log.verbose("Screen EDR headroom: \(newHeadroom), P3: \(newWideGamut)")
++            flagEvents(VO_EVENT_EXPOSE)
++        }
++    }
++
+     @objc func isVisible() -> Bool {
+         return window?.occlusionState.contains(.visible) ?? false ||
+                option.vo.force_render ||
+@@ -172,6 +208,10 @@
+ 
+     override func windowDidChangeScreenProfile() {
+         updateICCProfile()
++    }
++
++    override func windowDidChangeScreen() {
++        updateScreenColor()
+     }
+ 
+     override func windowDidChangeBackingProperties() {
+diff --git a/video/out/vulkan/context_mac.m b/video/out/vulkan/context_mac.m
+--- a/video/out/vulkan/context_mac.m
++++ b/video/out/vulkan/context_mac.m
+@@ -55,6 +55,31 @@
+     return 0;
+ }
+ 
++// macOS shows PQ relative to SDR white, with 100 nits at 1.0, and clips it at
++// the screen's current EDR headroom. The layer doesn't tone map, so HDR has to
++// be mapped into that range here.
++#define MAC_PQ_SDR_WHITE 100
++
++static struct pl_color_space mac_vk_preferred_csp(struct ra_ctx *ctx)
++{
++    struct priv *p = ctx->priv;
++    enum pl_color_primaries gamut = p->vo_mac.screenWideGamut ? PL_COLOR_PRIM_DISPLAY_P3
++                                                              : PL_COLOR_PRIM_BT_709;
++    return (struct pl_color_space){
++        .primaries = PL_COLOR_PRIM_BT_2020,
++        .transfer = PL_COLOR_TRC_PQ,
++        .hdr = {
++            .prim = *pl_raw_primaries_get(gamut),
++            .max_luma = p->vo_mac.screenHeadroom * MAC_PQ_SDR_WHITE,
++        },
++    };
++}
++
++static float mac_vk_preferred_ref_luma(struct ra_ctx *ctx)
++{
++    return MAC_PQ_SDR_WHITE;
++}
++
+ static bool mac_vk_check_visible(struct ra_ctx *ctx)
+ {
+     struct priv *p = ctx->priv;
+@@ -91,6 +116,8 @@
+         .get_vsync = mac_vk_get_vsync,
+         .color_depth = mac_vk_color_depth,
+         .check_visible = mac_vk_check_visible,
++        .preferred_csp = mac_vk_preferred_csp,
++        .preferred_ref_luma = mac_vk_preferred_ref_luma,
+     };
+ 
+     VkInstance inst = vk->vkinst->instance;

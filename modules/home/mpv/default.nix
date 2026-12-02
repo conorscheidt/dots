@@ -19,10 +19,16 @@ let
   # own ID so document associations always select the wrapper with scripts.
   mpv =
     (pkgs.mpv.override {
-      # macOS only enables EDR once the change is committed; see the patch and
-      # https://github.com/mpv-player/mpv/issues/18445.
+      # edr-commit: macOS only enables EDR once the change is committed
+      # (https://github.com/mpv-player/mpv/issues/18445). edr-headroom: mpv
+      # maps HDR to the screen's live EDR headroom itself instead of macOS
+      # compressing it a second time; its toneMapMode needs a newer SDK.
       mpv-unwrapped = pkgs.mpv-unwrapped.overrideAttrs (old: {
-        patches = old.patches or [ ] ++ [ ./edr-commit.patch ];
+        buildInputs = old.buildInputs ++ [ pkgs.apple-sdk_26 ];
+        patches = old.patches or [ ] ++ [
+          ./edr-commit.patch
+          ./edr-headroom.patch
+        ];
       });
       scripts = [
         thumbfast
