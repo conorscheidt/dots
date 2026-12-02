@@ -281,6 +281,62 @@ local function score_result(at, vkey, vs, ve, vres)
 	return score
 end
 
+-- OpenSubtitles matches a free-text "Title S01E01" fuzzily, so an episode
+-- search goes out as the title with season_number and episode_number, which
+-- finds the exact episode. The API wants sorted, lowercase parameters.
+local function url_param(v)
+	return (tostring(v):lower():gsub("[^%w%-%._~ ]", function(c)
+		return string.format("%%%02X", c:byte())
+	end):gsub(" ", "+"))
+end
+local function search_subtitles(q, langs, tok, cb)
+	local title, se, ep = q:match("^(.-) S(%d+)E(%d+)$")
+	local list = {}
+	for l in langs:gmatch("[^,%s]+") do
+		list[#list + 1] = l:lower()
+	end
+	table.sort(list)
+	local args
+	if title then
+		local headers = { ["Api-Key"] = apikey(), ["User-Agent"] = AGENT }
+		if tok then
+			headers.Authorization = "Bearer " .. tok
+		end
+		args = {
+			ZIGGY,
+			"http-get",
+			"--headers",
+			utils.format_json(headers),
+			string.format(
+				"https://api.opensubtitles.com/api/v1/subtitles?episode_number=%d&languages=%s&query=%s&season_number=%d",
+				tonumber(ep),
+				url_param(table.concat(list, ",")),
+				url_param(title),
+				tonumber(se)
+			),
+		}
+	else
+		args = { ZIGGY, "search-subtitles", "--api-key", apikey(), "--agent", AGENT, "--languages", langs, "--query", q }
+		if tok then
+			args[#args + 1] = "--token"
+			args[#args + 1] = tok
+		end
+	end
+	mp.command_native_async(
+		{ name = "subprocess", playback_only = false, capture_stdout = true, args = args },
+		function(ok, res)
+			if not ok or not res or res.status ~= 0 then
+				return cb(nil)
+			end
+			local out = utils.parse_json(res.stdout or "")
+			if title then
+				out = out and out.status == 200 and utils.parse_json(out.body or "") or nil
+			end
+			cb(out)
+		end
+	)
+end
+
 local search_cache = {} -- query -> {items, time}; avoids re-searching on repeat opens
 local function open_dl_menu(items)
 	mp.osd_message("", 0)
@@ -307,75 +363,55 @@ local function download_subs()
 	mp.osd_message("Searching subtitles…", 30)
 	ensure_token(function(tok)
 		local langs = mp.get_property_native("user-data/config-sub_languages") or "en"
-		local sargs = {
-			ZIGGY,
-			"search-subtitles",
-			"--api-key",
-			apikey(),
-			"--agent",
-			AGENT,
-			"--languages",
-			langs,
-			"--query",
-			q,
-		}
-		if tok then
-			sargs[#sargs + 1] = "--token"
-			sargs[#sargs + 1] = tok
-		end
-		mp.command_native_async(
-			{ name = "subprocess", playback_only = false, capture_stdout = true, args = sargs },
-			function(ok, res)
-				if not ok or not res or res.status ~= 0 then
-					mp.osd_message("Search failed", 2)
-					return
-				end
-				local data = utils.parse_json(res.stdout or "")
-				if not (data and type(data.data) == "table" and #data.data > 0) then
-					mp.osd_message("No subtitles found", 2)
-					return
-				end
-				local vfile = mp.get_property("filename/no-ext") or ""
-				local vkey = z_series_key(vfile)
-				local vs, ve = z_episode(vfile)
-				local vh = mp.get_property_number("height", 0) or 0
-				local vres = (vh >= 1600 and "2160") or (vh >= 900 and "1080") or (vh >= 600 and "720") or nil
-				table.sort(data.data, function(a, b)
-					return score_result(a.attributes or {}, vkey, vs, ve, vres)
-						> score_result(b.attributes or {}, vkey, vs, ve, vres)
-				end)
-				local items = {}
-				for _, sub in ipairs(data.data) do
-					local at = sub.attributes
-					if at and type(at.files) == "table" and at.files[1] then
-						local dl = tonumber(at.download_count) or 0
-						local hint = (dl >= 1000 and string.format("%.1fk", dl / 1000) or tostring(dl))
-							.. "  "
-							.. (at.language or "")
-						if at.hearing_impaired then
-							hint = hint .. " · HI"
-						end
-						if at.from_trusted then
-							hint = hint .. " · ✓"
-						end
-						items[#items + 1] = {
-							title = at.release or at.files[1].file_name or "subtitle",
-							hint = hint,
-							icon = "subtitles",
-							value = {
-								act = "dlsub",
-								file_id = at.files[1].file_id,
-								file_name = at.files[1].file_name,
-								lang = at.language or "en",
-							},
-							selectable = true,
-						}
-					end
-				end
-				search_cache[q] = { items = items, time = mp.get_time() }
-				open_dl_menu(items)
+		search_subtitles(q, langs, tok, function(data)
+			if not data then
+				mp.osd_message("Search failed", 2)
+				return
 			end
-		)
+			if not (type(data.data) == "table" and #data.data > 0) then
+				mp.osd_message("No subtitles found", 2)
+				return
+			end
+			local vfile = mp.get_property("filename/no-ext") or ""
+			local vkey = z_series_key(vfile)
+			local vs, ve = z_episode(vfile)
+			local vh = mp.get_property_number("height", 0) or 0
+			local vres = (vh >= 1600 and "2160") or (vh >= 900 and "1080") or (vh >= 600 and "720") or nil
+			table.sort(data.data, function(a, b)
+				return score_result(a.attributes or {}, vkey, vs, ve, vres)
+					> score_result(b.attributes or {}, vkey, vs, ve, vres)
+			end)
+			local items = {}
+			for _, sub in ipairs(data.data) do
+				local at = sub.attributes
+				if at and type(at.files) == "table" and at.files[1] then
+					local dl = tonumber(at.download_count) or 0
+					local hint = (dl >= 1000 and string.format("%.1fk", dl / 1000) or tostring(dl))
+						.. "  "
+						.. (at.language or "")
+					if at.hearing_impaired then
+						hint = hint .. " · HI"
+					end
+					if at.from_trusted then
+						hint = hint .. " · ✓"
+					end
+					items[#items + 1] = {
+						title = at.release or at.files[1].file_name or "subtitle",
+						hint = hint,
+						icon = "subtitles",
+						value = {
+							act = "dlsub",
+							file_id = at.files[1].file_id,
+							file_name = at.files[1].file_name,
+							lang = at.language or "en",
+						},
+						selectable = true,
+					}
+				end
+			end
+			search_cache[q] = { items = items, time = mp.get_time() }
+			open_dl_menu(items)
+		end)
 	end)
 end
 mp.add_key_binding(nil, "download", download_subs)
