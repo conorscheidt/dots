@@ -1,31 +1,42 @@
+diff --git a/video/out/mac/metal_layer.swift b/video/out/mac/metal_layer.swift
 --- a/video/out/mac/metal_layer.swift
 +++ b/video/out/mac/metal_layer.swift
-@@ -45,21 +45,31 @@
+@@ -43,23 +43,38 @@ class MetalLayer: CAMetalLayer {
+     var previousColorspace: CGColorSpace?
+     override var colorspace: CGColorSpace? {
          didSet {
-             if colorspace != previousColorspace { logState(property: "colorspace") }
+-            if colorspace != previousColorspace { logState(property: "colorspace") }
++            if colorspace != previousColorspace {
++                logState(property: "colorspace")
++                flushTransaction()
++            }
              previousColorspace = colorspace
-+            commitFromRenderThread()
          }
      }
  
      override var edrMetadata: CAEDRMetadata? {
          didSet {
-             if edrMetadata != oldValue { logState(property: "HDR metadata") }
-+            commitFromRenderThread()
+-            if edrMetadata != oldValue { logState(property: "HDR metadata") }
++            if edrMetadata != oldValue {
++                logState(property: "HDR metadata")
++                flushTransaction()
++            }
          }
      }
  
      override var wantsExtendedDynamicRangeContent: Bool {
          didSet {
-             if wantsExtendedDynamicRangeContent != oldValue { logState(property: "HDR") }
-+            commitFromRenderThread()
+-            if wantsExtendedDynamicRangeContent != oldValue { logState(property: "HDR") }
++            if wantsExtendedDynamicRangeContent != oldValue {
++                logState(property: "HDR")
++                flushTransaction()
++            }
          }
      }
  
-+    // MoltenVK changes the colour properties on the render thread, which has no
-+    // run loop to commit the implicit transaction. The compositor then never
-+    // sees EDR enabled and tone maps HDR into the SDR range.
-+    func commitFromRenderThread() {
++    // MoltenVK sets these properties on the render thread, which has no run
++    // loop to commit the implicit transaction, so the change has to be flushed.
++    func flushTransaction() {
 +        if !Thread.isMainThread { CATransaction.flush() }
 +    }
 +
