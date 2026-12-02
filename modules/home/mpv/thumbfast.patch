@@ -1,0 +1,72 @@
+--- a/thumbfast.lua
++++ b/thumbfast.lua
+@@ -347,25 +347,35 @@
+         end
+     end
+ 
+-    if (full and options.tone_mapping ~= "no") or options.tone_mapping == "auto" then
+-        if properties["video-params"] and properties["video-params"]["primaries"] == "bt.2020" then
+-            local tone_mapping = options.tone_mapping
+-            if tone_mapping == "auto" then
+-                tone_mapping = last_tone_mapping or properties["tone-mapping"]
+-                if tone_mapping == "auto" and properties["current-vo"] == "gpu-next" then
+-                    tone_mapping = vo_tone_mapping()
+-                end
+-            end
+-            if not tone_mappings[tone_mapping] then
+-                tone_mapping = "hable"
+-            end
+-            last_tone_mapping = tone_mapping
+-            vf = vf .. "zscale=transfer=linear,format=gbrpf32le,tonemap="..tone_mapping..",zscale=transfer=bt709,"
++    -- Shrink first: the colour conversion below runs in float on the CPU.
++    -- zscale then gets RGB, as subsampled chroma needs even dimensions.
++    if full then
++        vf = vf.."scale=w="..effective_w..":h="..effective_h..par..",format=gbrpf32le,"
++    end
++
++    local params = properties["video-params"]
++    local gamma = params and params["gamma"]
++    if ((full and options.tone_mapping ~= "no") or options.tone_mapping == "auto") and (gamma == "pq" or gamma == "hlg") then
++        local tone_mapping = options.tone_mapping
++        if tone_mapping == "auto" then
++            tone_mapping = last_tone_mapping or properties["tone-mapping"]
++            if tone_mapping == "auto" and properties["current-vo"] == "gpu-next" then
++                tone_mapping = vo_tone_mapping()
++            end
+         end
++        -- Mobius is exact below its knee, like the player's BT.2390.
++        if not tone_mappings[tone_mapping] then
++            tone_mapping = "mobius"
++        end
++        last_tone_mapping = tone_mapping
++        -- PQ 100 nits at SDR white as macOS shows it, in BT.709 primaries.
++        vf = vf .. "zscale=transfer=linear:npl=100,format=gbrpf32le,zscale=primaries=bt709,tonemap="..tone_mapping..":desat=0,zscale=transfer=bt709,"
++    elseif params and params["primaries"] == "bt.2020" then
++        vf = vf .. "zscale=primaries=bt709,"
+     end
+ 
+     if full then
+-        vf = vf.."scale=w="..effective_w..":h="..effective_h..par..",pad=w="..effective_w..":h="..effective_h..":x=-1:y=-1,format=bgra"
++        vf = vf.."pad=w="..effective_w..":h="..effective_h..":x=-1:y=-1,format=bgra"
+     end
+ 
+     return vf
+@@ -401,7 +411,8 @@
+     local image = properties["current-tracks/video"] and properties["current-tracks/video"]["image"]
+     local albumart = image and properties["current-tracks/video"]["albumart"]
+ 
+-    disabled = (w or 0) == 0 or (h or 0) == 0 or
++    -- The thumbnail worker cannot reshape Dolby Vision Profile 5.
++    disabled = mp.get_property_number("current-tracks/video/dolby-vision-profile") == 5 or (w or 0) == 0 or (h or 0) == 0 or
+         has_vid == 0 or
+         (properties["demuxer-via-network"] and not options.network) or
+         (albumart and not options.audio) or
+@@ -751,7 +762,7 @@
+ activity_timer:kill()
+ 
+ local function thumb(time, r_x, r_y, script)
+-    if disabled then return end
++    if disabled or mp.get_property_number("current-tracks/video/dolby-vision-profile") == 5 then return end
+ 
+     time = tonumber(time)
+     if time == nil then return end

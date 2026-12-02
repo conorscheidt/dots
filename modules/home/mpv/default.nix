@@ -12,7 +12,7 @@ let
   duti = lib.getExe pkgs.duti;
 
   thumbfast = pkgs.mpvScripts.thumbfast.overrideAttrs {
-    patches = [ ./thumbfast-dovi.patch ];
+    patches = [ ./thumbfast.patch ];
   };
 
   # LaunchServices also sees the unwrapped store app. Give the Finder app its
