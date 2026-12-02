@@ -1,0 +1,34 @@
+--- a/video/out/mac/metal_layer.swift
++++ b/video/out/mac/metal_layer.swift
+@@ -45,21 +45,31 @@
+         didSet {
+             if colorspace != previousColorspace { logState(property: "colorspace") }
+             previousColorspace = colorspace
++            commitFromRenderThread()
+         }
+     }
+ 
+     override var edrMetadata: CAEDRMetadata? {
+         didSet {
+             if edrMetadata != oldValue { logState(property: "HDR metadata") }
++            commitFromRenderThread()
+         }
+     }
+ 
+     override var wantsExtendedDynamicRangeContent: Bool {
+         didSet {
+             if wantsExtendedDynamicRangeContent != oldValue { logState(property: "HDR") }
++            commitFromRenderThread()
+         }
+     }
+ 
++    // MoltenVK changes the colour properties on the render thread, which has no
++    // run loop to commit the implicit transaction. The compositor then never
++    // sees EDR enabled and tone maps HDR into the SDR range.
++    func commitFromRenderThread() {
++        if !Thread.isMainThread { CATransaction.flush() }
++    }
++
+     override var displaySyncEnabled: Bool {
+         didSet {
+             if displaySyncEnabled != oldValue { logState(property: "display sync") }
