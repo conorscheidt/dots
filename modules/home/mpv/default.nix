@@ -70,11 +70,12 @@ let
     name = "mpv-shaders";
     paths = [
       pkgs.anime4k
-      (pkgs.linkFarm "mpv-upstream-shaders" {
+      (pkgs.linkFarm "mpv-extra-shaders" {
         "CfL_Prediction.glsl" = pkgs.fetchurl {
           url = "https://raw.githubusercontent.com/Artoriuz/glsl-chroma-from-luma-prediction/066dff964b83aa34e893de25d590874bf8c8e94f/CfL_Prediction.glsl";
           hash = "sha256-+dEtONS6tNnbJmtZgsgfrcqQc5YhLiL9iywcovMXtxY=";
         };
+        "shadow-lift.glsl" = ./shadow-lift.glsl;
       })
     ];
   };
